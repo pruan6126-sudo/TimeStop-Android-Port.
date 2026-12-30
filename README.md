@@ -42,3 +42,10 @@ A build original não é armazenada neste repositório neste primeiro momento. E
 ## Transparência
 
 Nenhum arquivo neste repositório representa um port concluído. Cada etapa será marcada como concluída somente após evidência técnica e, para a build, teste real.
+
+
+## Inspeção automatizada
+
+Foi adicionado um workflow manual do GitHub Actions em [Unity build inspection](.github/workflows/unity-inspection.yml). Ele valida o ZIP e gera um relatório de metadados Unity sem exportar mídias ou conteúdo do jogo. Para executá-lo, primeiro é necessário publicar o ZIP original como um asset de uma GitHub Release e informar a URL direta de download no campo `archive_url`. O resultado fica disponível como artifact do workflow por 14 dias.
+
+O workflow ainda não recupera um projeto Unity editável nem compila APK; é uma primeira etapa automatizada de diagnóstico.
