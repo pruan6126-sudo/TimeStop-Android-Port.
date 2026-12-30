@@ -33,6 +33,7 @@ Produzir uma build Android ARM64 que preserve, tanto quanto tecnicamente possív
 - [Inventário técnico](docs/technical-inventory.md) — conteúdo da build original e impedimentos conhecidos.
 - [Roteiro do port](docs/port-roadmap.md) — etapas e critérios de validação.
 - [Plano de recuperação e ferramentas](docs/recovery-tooling.md) — AssetRipper, UnityPy, ILSpy e sequência de trabalho.
+- [Segunda inspeção do ZIP](docs/second-inspection.md) — integridade, configuração de inicialização e evidências adicionais.
 
 ## Arquivos originais
 
