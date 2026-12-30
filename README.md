@@ -6,16 +6,13 @@ Projeto de investigação e reconstrução técnica para portar a build Windows 
 
 Produzir uma build Android ARM64 que preserve, tanto quanto tecnicamente possível, os recursos, a identidade visual, as cenas e as mecânicas originais. O escopo deste repositório é compatibilidade de plataforma, compilação e entrada por toque — não um remake.
 
-## Visibilidade do repositório
-
-O repositório foi confirmado como **público**. Não envie aqui chaves, tokens, credenciais, arquivos pessoais ou materiais cuja distribuição não esteja autorizada. Se a intenção era manter o projeto privado, altere a visibilidade nas configurações do GitHub antes de adicionar arquivos originais.
-
 ## Estado atual
 
 - [x] Build Windows original inspecionada.
 - [x] Versão da Unity identificada: **2022.1.23f1**.
 - [x] Assemblies gerenciados e recursos serializados identificados.
 - [x] Plugin Burst nativo Windows x86-64 identificado.
+- [x] Roteiro de recuperação e ferramentas documentados.
 - [ ] Recuperar o projeto Unity e as cenas a partir da build.
 - [ ] Decompilar e revisar o código gerenciado.
 - [ ] Preparar dependências e plugins para Android ARM64.
@@ -31,14 +28,15 @@ O repositório foi confirmado como **público**. Não envie aqui chaves, tokens,
 - Android Build Support, SDK, NDK e JDK compatíveis com a versão da Unity.
 - Revisão do plugin nativo Burst fornecido apenas para Windows x86-64.
 
-## Estrutura
+## Documentação
 
-- `docs/technical-inventory.md` — inventário da build original e impedimentos conhecidos.
-- `docs/port-roadmap.md` — etapas técnicas e critérios de validação.
+- [Inventário técnico](docs/technical-inventory.md) — conteúdo da build original e impedimentos conhecidos.
+- [Roteiro do port](docs/port-roadmap.md) — etapas e critérios de validação.
+- [Plano de recuperação e ferramentas](docs/recovery-tooling.md) — AssetRipper, UnityPy, ILSpy e sequência de trabalho.
 
 ## Arquivos originais
 
-A build original não é armazenada neste repositório neste primeiro commit. Ela contém cerca de 73 MB compactados e deve ser tratada como material de origem; arquivos binários grandes podem exigir Git LFS ou GitHub Releases, conforme a necessidade e os direitos de distribuição.
+A build original não é armazenada neste repositório neste primeiro momento. Ela contém cerca de 73 MB compactados e deve ser tratada como material de origem; arquivos binários grandes podem exigir Git LFS ou GitHub Releases, conforme a necessidade e os direitos de distribuição.
 
 ## Transparência
 
