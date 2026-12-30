@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       archive_url:
-        description: "Direct download URL for the original ZIP (upload it as a GitHub Release asset first)"
+        description: "Google Drive share link or direct download URL for the original ZIP"
         required: true
         type: string
 
@@ -24,8 +24,8 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install inspection dependency
-        run: python -m pip install --disable-pip-version-check UnityPy
+      - name: Install inspection dependencies
+        run: python -m pip install --disable-pip-version-check UnityPy gdown
 
       - name: Download and verify original archive
         env:
@@ -33,7 +33,11 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p work/input work/report
-          curl --fail --location --retry 3 --output work/input/original.zip "$ARCHIVE_URL"
+          if [[ "$ARCHIVE_URL" == *"drive.google.com"* ]]; then
+            gdown --fuzzy "$ARCHIVE_URL" --output work/input/original.zip
+          else
+            curl --fail --location --retry 3 --output work/input/original.zip "$ARCHIVE_URL"
+          fi
           python - <<'PY'
           import zipfile
           p = "work/input/original.zip"
