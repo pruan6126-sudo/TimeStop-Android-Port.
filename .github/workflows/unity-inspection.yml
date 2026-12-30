@@ -1,0 +1,56 @@
+name: Unity build inspection
+
+on:
+  workflow_dispatch:
+    inputs:
+      archive_url:
+        description: "Direct download URL for the original ZIP (upload it as a GitHub Release asset first)"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install inspection dependency
+        run: python -m pip install --disable-pip-version-check UnityPy
+
+      - name: Download and verify original archive
+        env:
+          ARCHIVE_URL: ${{ inputs.archive_url }}
+        run: |
+          set -euo pipefail
+          mkdir -p work/input work/report
+          curl --fail --location --retry 3 --output work/input/original.zip "$ARCHIVE_URL"
+          python - <<'PY'
+          import zipfile
+          p = "work/input/original.zip"
+          with zipfile.ZipFile(p) as z:
+              bad = z.testzip()
+              if bad:
+                  raise SystemExit(f"Corrupt ZIP member: {bad}")
+              print(f"ZIP OK: {len(z.infolist())} entries")
+          PY
+
+      - name: Inspect Unity asset structure (metadata only)
+        run: python tools/inspect_unity_metadata.py work/input/original.zip > work/report/unity-metadata.txt
+
+      - name: Save inspection report
+        uses: actions/upload-artifact@v4
+        with:
+          name: unity-build-inspection
+          path: work/report/
+          if-no-files-found: error
+          retention-days: 14
