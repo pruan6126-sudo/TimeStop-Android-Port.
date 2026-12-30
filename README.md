@@ -6,6 +6,10 @@ Projeto de investigação e reconstrução técnica para portar a build Windows 
 
 Produzir uma build Android ARM64 que preserve, tanto quanto tecnicamente possível, os recursos, a identidade visual, as cenas e as mecânicas originais. O escopo deste repositório é compatibilidade de plataforma, compilação e entrada por toque — não um remake.
 
+## Visibilidade do repositório
+
+O repositório foi confirmado como **público**. Não envie aqui chaves, tokens, credenciais, arquivos pessoais ou materiais cuja distribuição não esteja autorizada. Se a intenção era manter o projeto privado, altere a visibilidade nas configurações do GitHub antes de adicionar arquivos originais.
+
 ## Estado atual
 
 - [x] Build Windows original inspecionada.
