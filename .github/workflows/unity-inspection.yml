@@ -34,7 +34,7 @@ jobs:
           set -euo pipefail
           mkdir -p work/input work/report
           if [[ "$ARCHIVE_URL" == *"drive.google.com"* ]]; then
-            gdown --fuzzy "$ARCHIVE_URL" --output work/input/original.zip
+            gdown "$ARCHIVE_URL" --output work/input/original.zip
           else
             curl --fail --location --retry 3 --output work/input/original.zip "$ARCHIVE_URL"
           fi
