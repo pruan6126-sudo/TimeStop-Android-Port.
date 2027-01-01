@@ -67,6 +67,20 @@ def main():
         safe_extract(z, Path(temp))
         env = UnityPy.load(temp)
         objects = list(env.objects)
+        # Resolve MonoBehaviour script references by MonoScript path_id, as the
+        # neutral-scene inspector does. PPtr.get_obj() can fail for external
+        # serialized references even when the MonoScript is present in the env.
+        script_names = {}
+        for script_obj in objects:
+            if script_obj.type.name == "MonoScript":
+                try:
+                    script_data = script_obj.read()
+                    ns = str(getattr(script_data, "m_Namespace", "") or "")
+                    cls = str(getattr(script_data, "m_ClassName", "") or getattr(script_data, "m_Name", "") or "")
+                    if cls:
+                        script_names[script_obj.path_id] = (ns + "." if ns else "") + cls
+                except Exception:
+                    pass
         print("SERIALIZED INPUT COMPONENT INSPECTION")
         print("Targets: PlayerSystems, UnityEngine.InputSystem.PlayerInput")
         hits = []
@@ -75,7 +89,8 @@ def main():
                 continue
             try:
                 data = obj.read()
-                cls = script_of(data)
+                script_ptr = getattr(data, "m_Script", None)
+                cls = script_names.get(ptr_id(script_ptr), "") or script_of(data)
                 if cls.endswith(".PlayerSystems") or cls == "PlayerSystems" or cls.endswith(".PlayerInput") or cls == "PlayerInput":
                     go_ptr = getattr(data, "m_GameObject", None)
                     go_data = read_ptr(go_ptr)
@@ -83,6 +98,7 @@ def main():
                     hits.append((obj, data, cls, go_name, go_ptr))
             except Exception:
                 continue
+        print(f"known_monoscripts={len(script_names)}")
         print(f"matched_components={len(hits)}")
         for obj, data, cls, go_name, go_ptr in hits:
             print(f"\nCOMPONENT class={cls} component_path_id={obj.path_id} gameobject={go_name} gameobject_ref={compact(go_ptr)}")
