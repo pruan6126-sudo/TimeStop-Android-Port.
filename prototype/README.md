@@ -12,6 +12,7 @@ This folder contains small Unity UI input components for a neutral Android contr
 - `PrototypeFocusModeController.cs`: toggles the dedicated pinch-zoom gesture surface with a test-only Focus action.
 - `PrototypeRaycastInteractor.cs`: performs a center-screen camera raycast when the Interact action is routed to it.
 - `PrototypeInteractable.cs`: base class for neutral scene objects that respond to raycast interaction.
+- `PrototypeToggleInteractable.cs`: ready-to-use example that toggles a separate target object when activated.
 - `PrototypePlayerMotor.cs`: standalone CharacterController movement, gravity, and jump driven by test Input Actions references.
 - `PrototypeActionRouter.cs`: routes the test Interact action to a UnityEvent and toggles a prototype pause panel/time scale.
 
@@ -40,7 +41,7 @@ Add `PrototypeActionRouter` to a persistent scene object. Assign the `Interact` 
 
 ## Neutral interaction setup
 
-For a test object, create a small derived component such as `public sealed class TestSwitch : PrototypeInteractable { }`, attach it to a GameObject with a Collider, and configure the inherited `On Interacted` event in the Inspector. The raycaster ignores trigger colliders and only interacts with objects on the selected layer mask.
+For a test object, attach `PrototypeToggleInteractable` to a GameObject with a Collider and assign a separate target object (for example, a door visual or lamp). Each valid raycast interaction toggles that target. You can also derive your own component from `PrototypeInteractable` and configure its inherited `On Interacted` event in the Inspector. The raycaster ignores trigger colliders and only interacts with objects on the selected layer mask.
 
 ## Tuning
 
