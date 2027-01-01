@@ -6,11 +6,13 @@ PPtr resolution is file-aware: path_id values are only unique within an asset fi
 from __future__ import annotations
 
 import os
+import struct
 import sys
 import tempfile
 import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
+from types import SimpleNamespace
 
 import UnityPy
 
@@ -134,6 +136,18 @@ def read_ptr(ptr, source_obj, assets, by_asset_path, aliases):
         return None, f"read-error-{type(exc).__name__}"
 
 
+def raw_pptr(obj, offset):
+    """Read a serialized Unity PPtr directly from MonoBehaviour base bytes."""
+    try:
+        raw = obj.get_raw_data()
+        if len(raw) < offset + 12:
+            return None
+        file_id, path_id = struct.unpack_from("<iq", raw, offset)
+        return SimpleNamespace(file_id=file_id, path_id=path_id)
+    except Exception:
+        return None
+
+
 def script_class(script_obj):
     if script_obj is None:
         return ""
@@ -180,13 +194,17 @@ def main():
                 continue
             source_file = asset_name(obj)
             mb_by_file[source_file] += 1
+            data = None
             try:
                 data = obj.read()
             except Exception as exc:
                 parse_errors[f"{type(exc).__name__}: {exc}"] += 1
-                continue
 
-            ptr = getattr(data, "m_Script", None)
+            # MonoBehaviour base layout: GameObject PPtr at 0, enabled/padding
+            # at 12, and MonoScript PPtr at 16.
+            ptr = getattr(data, "m_Script", None) if data is not None else None
+            if ptr is None:
+                ptr = raw_pptr(obj, 16)
             script_obj, how = resolve_ptr(ptr, obj, assets, by_asset_path, aliases)
             resolver_counts[how] += 1
             cls = script_class(script_obj)
@@ -204,7 +222,9 @@ def main():
             if cls.rsplit(".", 1)[-1] not in TARGETS:
                 continue
 
-            go_ptr = getattr(data, "m_GameObject", None)
+            go_ptr = getattr(data, "m_GameObject", None) if data is not None else None
+            if go_ptr is None:
+                go_ptr = raw_pptr(obj, 0)
             go_data, go_how = read_ptr(go_ptr, obj, assets, by_asset_path, aliases)
             go_name = str(getattr(go_data, "m_Name", "") or "") if go_data else "<unresolved>"
             hits.append((obj, data, cls, go_name, go_ptr, source_file, go_how))
@@ -239,7 +259,7 @@ def main():
 
         for obj, data, cls, go_name, go_ptr, source_file, go_how in hits:
             print(f"\\nCOMPONENT class={cls} component_path_id={obj.path_id} source_file={source_file} gameobject={go_name} gameobject_ref={compact(go_ptr)} gameobject_resolution={go_how}")
-            values = getattr(data, "__dict__", {})
+            values = getattr(data, "__dict__", {}) if data is not None else {}
             for key in sorted(values):
                 if key.startswith("m_") or any(t in key.lower() for t in ("input", "action", "scheme", "notification", "camera", "movement")):
                     print(f"  {key}={compact(values[key])}")
