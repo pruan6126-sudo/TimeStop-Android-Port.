@@ -115,6 +115,7 @@ def main():
             return by_file.get(target_name, {}).get(path_id)
 
         scripts = {}
+        scripts_by_path_id = {}
         mono_script_inventory = []
         for obj in objects:
             if obj.type.name != "MonoScript":
@@ -123,6 +124,7 @@ def main():
                 d = obj.read()
                 cls = str(getattr(d, "m_ClassName", "") or getattr(d, "m_Name", "") or "")
                 scripts[(asset_name(obj), obj.path_id)] = cls
+                scripts_by_path_id[obj.path_id] = cls
                 if cls in SAFE_CLASSES:
                     mono_script_inventory.append((asset_name(obj), obj.path_id, cls))
             except Exception:
@@ -158,6 +160,9 @@ def main():
                     cls = scripts.get((asset_name(script_obj), script_obj.path_id), "")
                 if not cls and script_ptr is not None:
                     cls = scripts.get((asset_name(obj), ptr_id(script_ptr)), "")
+                if not cls and script_ptr is not None:
+                    # MonoScript objects live in globalgamemanagers.assets; the path ID is global.
+                    cls = scripts_by_path_id.get(ptr_id(script_ptr), "")
                 if cls not in SAFE_CLASSES:
                     mono_diagnostics.append((asset_name(obj), obj.path_id,
                                              getattr(script_ptr, "file_id", None),
