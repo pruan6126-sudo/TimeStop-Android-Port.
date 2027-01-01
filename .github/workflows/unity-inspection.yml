@@ -51,6 +51,9 @@ jobs:
       - name: Inspect Unity asset structure (metadata only)
         run: python tools/inspect_unity_metadata.py work/input/original.zip > work/report/unity-metadata.txt
 
+      - name: Map neutral scene hierarchy and gameplay objects
+        run: python tools/inspect_neutral_scene_hierarchy.py work/input/original.zip > work/report/neutral-scene-hierarchy.txt
+
       - name: Set up .NET for managed type inspection
         uses: actions/setup-dotnet@v4
         with:
