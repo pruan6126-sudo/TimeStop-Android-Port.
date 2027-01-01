@@ -21,7 +21,7 @@ namespace TimeStop.AndroidPrototype.Editor
             InputActionAsset asset = AssetDatabase.LoadAssetAtPath<InputActionAsset>(ActionsPath);
             if (asset == null)
             {
-                EditorUtility.DisplayDialog(
+                if (!Application.isBatchMode) EditorUtility.DisplayDialog(
                     "Input Actions not found",
                     "Open the prototype project and allow Unity to import Assets/Input/PrototypeControls.inputactions.",
                     "OK");
@@ -62,7 +62,7 @@ namespace TimeStop.AndroidPrototype.Editor
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            EditorUtility.DisplayDialog(
+            if (!Application.isBatchMode) EditorUtility.DisplayDialog(
                 "Input references ready",
                 "Created " + created + " action reference assets; kept " + existing +
                 " existing assets. Assign the matching assets in the prototype components' Inspector fields.",
