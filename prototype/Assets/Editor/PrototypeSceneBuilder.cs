@@ -97,7 +97,6 @@ namespace TimeStop.AndroidPrototype.Editor
             stick.controlPath = "<Gamepad>/leftStick";
             stick.movementRange = 75f;
             stick.dynamicOrigin = false;
-            stick.behaviour = OnScreenStick.Behaviour.RelativePositionWithStaticOrigin;
 
             GameObject look = MakeImage("Camera Look Surface", safe.transform, Vector2.zero, Vector2.zero, new Vector2(0.48f, 0f), new Vector2(1f, 1f), Vector2.zero, new Color(1, 1, 1, 0.001f));
             TouchLookSurface lookSurface = look.AddComponent<TouchLookSurface>();
