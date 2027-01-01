@@ -16,6 +16,7 @@ REQUIRED_ACTIONS = {
     "Jump": ("Button", "Button", "<Gamepad>/buttonSouth"),
     "Interact": ("Button", "Button", "<Gamepad>/buttonWest"),
     "Pause": ("Button", "Button", "<Gamepad>/start"),
+    "Focus": ("Button", "Button", "<Gamepad>/rightShoulder"),
 }
 REQUIRED_SCRIPTS = {
     "PrototypePlayerMotor.cs": "class PrototypePlayerMotor",
@@ -25,6 +26,7 @@ REQUIRED_SCRIPTS = {
     "TouchPinchZoom.cs": "class TouchPinchZoom",
     "TouchPinchZoomReceiver.cs": "class TouchPinchZoomReceiver",
     "SafeAreaFitter.cs": "class SafeAreaFitter",
+    "PrototypeFocusModeController.cs": "class PrototypeFocusModeController",
 }
 
 
@@ -76,6 +78,7 @@ def main() -> None:
         ("Jump", "<Keyboard>/space"),
         ("Interact", "<Keyboard>/e"),
         ("Pause", "<Keyboard>/escape"),
+        ("Focus", "<Keyboard>/f"),
     }
     available = {(b.get("action"), b.get("path")) for b in bindings}
     missing_desktop = desktop_bindings - available
@@ -88,16 +91,19 @@ def main() -> None:
     motor_source = (SCRIPTS / "PrototypePlayerMotor.cs").read_text(encoding="utf-8")
     router_source = (SCRIPTS / "PrototypeActionRouter.cs").read_text(encoding="utf-8")
     look_source = (SCRIPTS / "TouchLookSurface.cs").read_text(encoding="utf-8")
+    focus_source = (SCRIPTS / "PrototypeFocusModeController.cs").read_text(encoding="utf-8")
     if "Time.timeScale <= 0f" not in motor_source:
         fail("jump handler must ignore input while timeScale is zero")
     if "if (_paused)" not in router_source or "_pausePanel.SetActive(false)" not in router_source:
         fail("pause router must block interaction while paused and hide its panel on startup")
     if "_pendingDelta" in look_source or "ConsumeDelta" in look_source:
         fail("look surface should emit event deltas without retaining unused accumulated input")
+    if "_focusGestureSurface.SetActive(focused)" not in focus_source:
+        fail("focus controller must enable/disable the pinch gesture surface")
 
     print("Prototype static validation passed.")
-    print("Verified: Gameplay action map, mobile and desktop bindings, 2 control schemes, and 7 required C# source files.")
-    print("Also checked: pause-state guards and look-delta lifecycle.")
+    print("Verified: Gameplay action map, mobile and desktop bindings, 2 control schemes, and 8 required C# source files.")
+    print("Also checked: pause-state guards, look-delta lifecycle, and focus-surface toggle.")
     print("Note: Unity compilation and Android device behavior still require Editor/device testing.")
 
 
