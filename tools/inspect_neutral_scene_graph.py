@@ -130,6 +130,7 @@ def main():
         transforms = {}
         parent = {}
         components = defaultdict(list)
+        mono_diagnostics = []
         for obj in objects:
             try:
                 d = obj.read()
@@ -155,6 +156,9 @@ def main():
                 if not cls and script_ptr is not None:
                     cls = scripts.get((asset_name(obj), ptr_id(script_ptr)), "")
                 if cls not in SAFE_CLASSES:
+                    mono_diagnostics.append((asset_name(obj), obj.path_id,
+                                             getattr(script_ptr, "file_id", None),
+                                             ptr_id(script_ptr), cls or "<unresolved>"))
                     continue
                 go_ptr = getattr(d, "m_GameObject", None) or raw_pptr(obj, 0)
                 go_obj = resolve(go_ptr, obj)
@@ -212,6 +216,9 @@ def main():
             print(f"components={','.join(comps) if comps else 'ancestor/target only'}")
         print(f"selected_gameobjects={len(selected)}")
         print(f"safe_component_objects={sum(1 for k,v in components.items() if set(v) & SAFE_CLASSES)}")
+        print(f"mono_behaviours_not_mapped={len(mono_diagnostics)}")
+        for source, object_id, file_id, script_id, _ in mono_diagnostics[:40]:
+            print(f"unmapped_monobehaviour asset={source} object_path_id={object_id} script_file_id={file_id} script_path_id={script_id}")
 
 
 if __name__ == "__main__":
