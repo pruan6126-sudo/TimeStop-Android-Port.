@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.Events;
+using System;
 
 namespace TimeStop.AndroidPrototype
 {
@@ -10,10 +11,13 @@ namespace TimeStop.AndroidPrototype
     /// </summary>
     public sealed class PrototypeRaycastInteractor : MonoBehaviour
     {
+        [Serializable]
+        public sealed class InteractEvent : UnityEvent<GameObject> { }
+
         [SerializeField] private Camera _viewCamera;
         [SerializeField, Min(0.1f)] private float _maxDistance = 3f;
         [SerializeField] private LayerMask _layers = Physics.DefaultRaycastLayers;
-        [SerializeField] private UnityEvent<GameObject> _onSuccessfulInteract = new UnityEvent<GameObject>();
+        [SerializeField] private InteractEvent _onSuccessfulInteract = new InteractEvent();
 
         public void TryInteract()
         {
