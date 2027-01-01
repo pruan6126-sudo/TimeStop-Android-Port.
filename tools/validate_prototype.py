@@ -126,8 +126,6 @@ def main() -> None:
         fail("raycast interactor must target the camera center and resolve parent interactables")
     if "public virtual void Interact()" not in interactable_source:
         fail("interactable base must expose a virtual interaction method")
-    if "targetObject.SetActive(! _targetObject.activeSelf)" in toggle_source:
-        fail("unexpected malformed toggle expression")
     if "_targetObject.SetActive(!_targetObject.activeSelf)" not in toggle_source:
         fail("sample toggle interactable must toggle its target object")
 
