@@ -168,7 +168,7 @@ def main():
                                              getattr(script_ptr, "file_id", None),
                                              ptr_id(script_ptr), cls or "<unresolved>"))
                     continue
-                go_ptr = getattr(d, "m_GameObject", None) or raw_pptr(obj, 0)
+                go_ptr = raw_pptr(obj, 0)
                 go_obj = resolve(go_ptr, obj)
                 if go_obj is not None:
                     components[(asset_name(go_obj), go_obj.path_id)].append(cls)
