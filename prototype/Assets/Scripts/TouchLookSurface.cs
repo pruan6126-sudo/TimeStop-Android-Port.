@@ -19,7 +19,6 @@ namespace TimeStop.AndroidPrototype
         [SerializeField] private Vector2Event _onDelta = new Vector2Event();
 
         private int _activePointerId = int.MinValue;
-        private Vector2 _pendingDelta;
 
         public Vector2Event OnDelta => _onDelta;
 
@@ -32,7 +31,6 @@ namespace TimeStop.AndroidPrototype
                 return;
 
             _activePointerId = eventData.pointerId;
-            _pendingDelta = Vector2.zero;
         }
 
         public void OnDrag(PointerEventData eventData)
@@ -41,7 +39,6 @@ namespace TimeStop.AndroidPrototype
                 return;
 
             Vector2 delta = eventData.delta;
-            _pendingDelta += delta;
             _onDelta.Invoke(delta);
         }
 
@@ -51,14 +48,6 @@ namespace TimeStop.AndroidPrototype
                 return;
 
             _activePointerId = int.MinValue;
-        }
-
-        /// <summary>Returns and clears the accumulated delta since last read.</summary>
-        public Vector2 ConsumeDelta()
-        {
-            Vector2 result = _pendingDelta;
-            _pendingDelta = Vector2.zero;
-            return result;
         }
 
         private void OnDisable()
