@@ -150,7 +150,8 @@ def main():
                     if p is not None:
                         parent[go_key] = transforms.get((asset_name(p), p.path_id))
             elif obj.type.name == "MonoBehaviour":
-                script_ptr = getattr(d, "m_Script", None) or raw_pptr(obj, 16)
+                # MonoBehaviour has no usable type tree in this build; read its serialized PPtr header directly.
+                script_ptr = raw_pptr(obj, 16)
                 script_obj = resolve(script_ptr, obj)
                 cls = ""
                 if script_obj is not None:
