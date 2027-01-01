@@ -37,17 +37,22 @@ def main():
         print(f"environment_files={len(getattr(env, 'files', {}))}")
         counts = {}
         examples = []
+        examples_per_file = {}
         for obj in env.objects:
             if obj.type.name != "MonoBehaviour":
                 continue
             key = str(getattr(getattr(obj, "assets_file", None), "name", "<unknown>"))
             counts[key] = counts.get(key, 0) + 1
-            if len(examples) < 18:
+            if examples_per_file.get(key, 0) < 5:
+                examples_per_file[key] = examples_per_file.get(key, 0) + 1
                 try:
                     data = obj.read()
                     result = f"read_ok fields={len(getattr(data, '__dict__', {}))}"
+                    script = getattr(data, "m_Script", None)
+                    script_ref = f"file_id={getattr(script, 'file_id', '?')},path_id={getattr(script, 'path_id', '?')}" if script is not None else "none"
                 except Exception as exc:
                     result = f"read_error={type(exc).__name__}: {exc}"
+                    script_ref = "unavailable"
                 raw_len = get_size(obj)
                 reader_methods = [m for m in dir(obj) if any(s in m.lower() for s in ("read", "raw", "tree", "type"))]
                 tt = getattr(obj, "typetree", None)
@@ -61,13 +66,14 @@ def main():
                     tree_result = f"ok:{type(tree).__name__}:{len(tree) if hasattr(tree, '__len__') else 'n/a'}"
                 except Exception as exc:
                     tree_result = f"error:{type(exc).__name__}:{exc}"
-                examples.append((key, obj.path_id, raw_len, tt_desc, tt_count, result, tree_result, ",".join(reader_methods)))
+                examples.append((key, obj.path_id, raw_len, tt_desc, tt_count, result, script_ref, tree_result, ",".join(reader_methods)))
         print(f"monobehaviour_total={sum(counts.values())}")
         for name, count in sorted(counts.items()):
             print(f"file={name} count={count}")
-        for name, path_id, raw_len, tt_desc, tt_count, result, tree_result, methods in examples:
+        for name, path_id, raw_len, tt_desc, tt_count, result, script_ref, tree_result, methods in examples:
             print(f"\nOBJECT file={name} path_id={path_id} raw_size={raw_len} typetree={tt_desc} typetree_count={tt_count}")
             print(f"  read={result}")
+            print(f"  script_ref={script_ref}")
             print(f"  read_typetree={tree_result}")
             print(f"  methods={methods}")
 
