@@ -9,6 +9,7 @@ This folder contains small Unity UI input components for a neutral Android contr
 - `TouchPinchZoom.cs`: captures two pointers and emits the change in distance between them.
 - `TouchPinchZoomReceiver.cs`: converts pinch pixels into a clamped camera distance.
 - `SafeAreaFitter.cs`: resizes a UI root to the current Android safe area, including orientation/size changes.
+- `PrototypePlayerMotor.cs`: standalone CharacterController movement, gravity, and jump driven by test Input Actions references.
 
 ## Touch layout specification
 
@@ -24,9 +25,11 @@ See [Mobile touch-control layout](docs/touch-control-layout.md) for the landscap
 6. For focus zoom, assign the camera transform to `TouchPinchZoomReceiver` and connect `OnPinchDelta` to `ApplyPinchDelta`.
 7. Keep visible buttons and the joystick above the gesture surfaces in the Canvas hierarchy so they receive their own pointer events.
 
-## Movement joystick
+## Movement and joystick
 
 For the first isolated test, use Unity's `OnScreenStick` with control path `<Gamepad>/leftStick`. Add a test-only Input Action with that binding and make sure the test PlayerInput accepts the virtual Gamepad device. This is not yet proven for the original PlayerInput instances or their control-scheme masks.
+
+Add `PrototypePlayerMotor` to the player object with a `CharacterController`. Assign the test `Move` (Vector2) and `Jump` (Button) actions through the two Input Action Reference fields. Set Movement Reference to the player yaw root so forward/sideways movement follows camera heading. The script uses prototype tuning defaults (5 m/s speed, 22 m/s² acceleration, gravity 20 m/s², 1.4 m jump height); these are not recovered original-game values. Do not attach this motor to the original game until its movement hierarchy and runtime wiring are reconstructed and validated.
 
 ## Tuning
 
