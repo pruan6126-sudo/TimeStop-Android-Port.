@@ -55,6 +55,9 @@ namespace TimeStop.AndroidPrototype
 
         private void OnFocusPerformed(InputAction.CallbackContext context)
         {
+            if (Time.timeScale <= 0f)
+                return;
+
             SetFocus(!_focused, true);
         }
 
