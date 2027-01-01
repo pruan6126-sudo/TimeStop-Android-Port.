@@ -143,6 +143,8 @@ def main() -> None:
             fail(f"remote Android workflow is missing {marker}")
     if 'Assign(router, "_interactAction", interact)' in builder_source:
         fail("generated scene must not subscribe twice to the Interact action")
+    if 'Path.GetFullPath(Path.Combine(Application.dataPath, "../build/Android/TimeStopAndroidPrototype.apk"))' not in ci_source:
+        fail("CI builder must place the APK inside the prototype project build directory")
 
     android_source = android_config.read_text(encoding="utf-8")
     for marker in ("Configure Android Player", "AndroidArchitecture.ARM64", "ScriptingImplementation.IL2CPP", "UIOrientation.LandscapeLeft"):
