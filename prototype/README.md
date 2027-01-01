@@ -8,6 +8,7 @@ This folder contains small Unity UI input components for a neutral Android contr
 - `TouchLookReceiver.cs`: converts those deltas into yaw on a player/root transform and pitch on a camera pivot.
 - `TouchPinchZoom.cs`: captures two pointers and emits the change in distance between them.
 - `TouchPinchZoomReceiver.cs`: converts pinch pixels into a clamped camera distance.
+- `SafeAreaFitter.cs`: resizes a UI root to the current Android safe area, including orientation/size changes.
 
 ## Touch layout specification
 
@@ -16,7 +17,7 @@ See [Mobile touch-control layout](docs/touch-control-layout.md) for the landscap
 ## Unity setup
 
 1. Use a clean Unity 2022.1.23f1 project and install/enable the Input System package.
-2. Create a Canvas with a Graphic Raycaster and an EventSystem using InputSystemUIInputModule.
+2. Create a Canvas with a Graphic Raycaster and an EventSystem using InputSystemUIInputModule. Add a full-screen SafeArea child with `SafeAreaFitter` and place controls under it.
 3. Add a transparent UI Image over the right-side look region. Keep Raycast Target enabled and attach `TouchLookSurface`.
 4. Add a separate transparent Image for focus-mode zoom and attach `TouchPinchZoom`. Enable this region only while focus mode is active.
 5. Create a camera rig with a yaw root and a pitch pivot. Attach `TouchLookReceiver` to a scene object, assign both transforms, then connect the look surface's `OnDelta` event to `TouchLookReceiver.ApplyDelta`.
