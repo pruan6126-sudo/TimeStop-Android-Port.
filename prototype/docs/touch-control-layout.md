@@ -26,7 +26,7 @@ These are newly chosen prototype mappings. They are not asserted to be the origi
 
 ## 3. Unity Input System setup
 
-Use the included `Assets/Input/PrototypeControls.inputactions` asset for the standalone prototype. Do not edit or replace the recovered game's generated InputActions.cs based on assumptions.
+Set Active Input Handling to Input System Package (New) or Both under Project Settings → Player → Other Settings, then restart Unity if prompted. Use the included `Assets/Input/PrototypeControls.inputactions` asset for the standalone prototype. Do not edit or replace the recovered game's generated InputActions.cs based on assumptions.
 
 The included Gameplay action map contains:
 
@@ -43,7 +43,7 @@ Add an OnScreenButton component to each action button:
 - Interact: <Gamepad>/buttonWest
 - Pause: <Gamepad>/start
 
-The prototype motor/router read InputActionReference objects directly, so a PlayerInput component is not required. The actions are enabled by the components that consume them. If you add PlayerInput for another reason, ensure its binding mask does not exclude Gamepad controls; On-Screen Controls emulate Gamepad controls even on a touchscreen.
+The prototype motor/router/focus controller read InputActionReference objects directly, so a PlayerInput component is not required. The actions are enabled by the components that consume them. If you add PlayerInput for another reason, ensure its binding mask does not exclude Gamepad controls; On-Screen Controls emulate Gamepad controls even on a touchscreen.
 
 ## 4. Camera look and focus zoom
 
