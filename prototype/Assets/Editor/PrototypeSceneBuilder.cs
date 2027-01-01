@@ -71,7 +71,7 @@ namespace TimeStop.AndroidPrototype.Editor
             PrototypeActionRouter router = systems.AddComponent<PrototypeActionRouter>();
             PrototypeRaycastInteractor raycaster = systems.AddComponent<PrototypeRaycastInteractor>();
             PrototypeFocusModeController focusController = systems.AddComponent<PrototypeFocusModeController>();
-            Assign(router, "_interactAction", interact);
+            // The scene event binder owns the Interact action; do not subscribe twice.
             Assign(router, "_pauseAction", pause);
             Assign(raycaster, "_viewCamera", camera);
             Assign(focusController, "_focusAction", focus);
