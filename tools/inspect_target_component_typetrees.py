@@ -118,6 +118,29 @@ def main():
             print(f"\nCOMPONENT class={cls} file={asset_name(obj)} path_id={obj.path_id}")
             print(f"  gameobject_ptr={ptr_text(go_ptr)} script_ptr={ptr_text(script_ptr)} raw_size={len(raw)}")
             print(f"  raw_hex_first_256={raw[:256].hex()}")
+            print(f"  raw_hex_full={raw.hex()}")
+            # MonoBehaviour header occupies bytes 0..27. Dump aligned PPtr candidates
+            # after it; only candidates resolving to known objects are useful evidence.
+            for offset in range(28, len(raw) - 11, 4):
+                file_id, path_id = struct.unpack_from("<iq", raw, offset)
+                if file_id == 0 and path_id == 0:
+                    print(f"    pptr_candidate offset={offset} null")
+                    continue
+                if file_id < 0 or file_id > 64 or path_id <= 0:
+                    continue
+                if file_id == 0:
+                    target_asset = asset_name(obj)
+                else:
+                    exts = getattr(getattr(obj, "assets_file", None), "externals", None) or []
+                    idx = file_id - 1
+                    if idx >= len(exts):
+                        continue
+                    ext_path = str(getattr(exts[idx], "path", "") or getattr(exts[idx], "name", "") or exts[idx])
+                    base = os.path.basename(ext_path.replace("\\\\", "/"))
+                    target_asset = aliases.get(ext_path) or aliases.get(base)
+                target_obj = by_asset_path.get(target_asset, {}).get(path_id) if target_asset else None
+                if target_obj is not None:
+                    print(f"    pptr_candidate offset={offset} file_id={file_id} path_id={path_id} target_type={target_obj.type.name} target_file={target_asset}")
 
             serialized_type = getattr(obj, "serialized_type", None)
             nodes = getattr(serialized_type, "nodes", None) if serialized_type is not None else None
