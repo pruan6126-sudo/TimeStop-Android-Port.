@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Inspect serialized type-tree metadata for neutral PlayerInput/PlayerSystems components only."""
+"""Inspect serialized type-tree metadata for neutral movement, camera, and control components only."""
 from __future__ import annotations
 
 import os
@@ -13,7 +13,7 @@ from types import SimpleNamespace
 import UnityPy
 
 
-TARGETS = {"PlayerSystems", "PlayerInput"}
+TARGETS = {"PlayerSystems", "PlayerInput", "Movement", "Gravity", "JumpHandler", "MouseLook", "FocusedMovement", "StopTime", "PauseManager", "Watch"}
 
 
 def safe_extract(archive, destination):
