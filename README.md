@@ -20,6 +20,8 @@ Preparar uma build Android ARM64 a partir de um projeto Unity recuperável, pres
 - [ ] Preparar dependências e plugins para Android ARM64.
 - [ ] Montar e testar a HUD touchscreen.
 - [ ] Compilar e testar APK em dispositivo Android.
+- [x] Preparar workflow remoto para gerar a cena neutra e compilar APK Android via GameCI.
+- [ ] Configurar licença Unity Personal no GitHub Actions e executar a primeira compilação remota.
 
 **Ainda não existe APK.** A build recebida é um player Windows, não um projeto Unity editável. O código em `reconstruction/` é um scaffold de compatibilidade, não um projeto Unity completo.
 
@@ -44,6 +46,8 @@ Preparar uma build Android ARM64 a partir de um projeto Unity recuperável, pres
 O workflow manual [Unity build inspection](.github/workflows/unity-inspection.yml) valida o ZIP e gera relatórios de metadados, hierarquia neutra e código gerenciado selecionado. Os artifacts ficam disponíveis por 14 dias.
 
 O workflow não recupera sozinho um projeto Unity editável nem compila APK.
+
+O workflow [Build neutral Android prototype](.github/workflows/build-android-prototype.yml) compila apenas o sandbox neutro em `prototype/`. Ele exige os secrets `UNITY_LICENSE`, `UNITY_EMAIL` e `UNITY_PASSWORD`; veja [Remote Android build](docs/remote-android-build.md). Ainda não há APK gerado.
 
 ## Transparência
 
