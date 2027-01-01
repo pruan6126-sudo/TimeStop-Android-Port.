@@ -51,6 +51,22 @@ jobs:
       - name: Inspect Unity asset structure (metadata only)
         run: python tools/inspect_unity_metadata.py work/input/original.zip > work/report/unity-metadata.txt
 
+      - name: Set up .NET for managed type inspection
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: List managed C# types (names only)
+        run: |
+          set -euo pipefail
+          mkdir -p work/managed
+          unzip -p work/input/original.zip '*/TimeStop1_Data/Managed/Assembly-CSharp.dll' > work/managed/Assembly-CSharp.dll
+          test -s work/managed/Assembly-CSharp.dll
+          dotnet tool install --global ilspycmd
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          ilspycmd --list c work/managed/Assembly-CSharp.dll > work/report/managed-types.txt
+          echo "Managed type list saved."
+
       - name: Save inspection report
         uses: actions/upload-artifact@v4
         with:
