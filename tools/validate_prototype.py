@@ -9,6 +9,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSET = ROOT / "prototype/Assets/Input/PrototypeControls.inputactions"
+MANIFEST = ROOT / "prototype/Packages/manifest.json"
+PROJECT_VERSION = ROOT / "prototype/ProjectSettings/ProjectVersion.txt"
 SCRIPTS = ROOT / "prototype/Assets/Scripts"
 
 REQUIRED_ACTIONS = {
@@ -38,6 +40,20 @@ def fail(message: str) -> None:
 
 
 def main() -> None:
+    if not MANIFEST.is_file() or not PROJECT_VERSION.is_file():
+        fail("Unity project shell is missing Packages/manifest.json or ProjectSettings/ProjectVersion.txt")
+    try:
+        manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        fail(f"Unity package manifest is invalid: {exc}")
+    dependencies = manifest.get("dependencies", {})
+    if dependencies.get("com.unity.inputsystem") != "1.4.4":
+        fail("Unity project must pin Input System 1.4.4")
+    if dependencies.get("com.unity.ugui") != "1.0.0":
+        fail("Unity project must pin UGUI 1.0.0")
+    if "2022.1.23f1" not in PROJECT_VERSION.read_text(encoding="utf-8"):
+        fail("Unity project version must be 2022.1.23f1")
+
     if not ASSET.is_file():
         fail(f"missing Input Actions asset: {ASSET.relative_to(ROOT)}")
 
@@ -110,7 +126,7 @@ def main() -> None:
         fail("interactable base must expose a virtual interaction method")
 
     print("Prototype static validation passed.")
-    print("Verified: Gameplay action map, mobile and desktop bindings, 2 control schemes, and 10 required C# source files.")
+    print("Verified: Unity project shell/package pins, Gameplay action map, mobile and desktop bindings, 2 control schemes, and 10 required C# source files.")
     print("Also checked: pause-state guards, look-delta lifecycle, and focus-surface toggle, and neutral raycast interaction.")
     print("Note: Unity compilation and Android device behavior still require Editor/device testing.")
 
