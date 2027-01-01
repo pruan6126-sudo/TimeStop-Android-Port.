@@ -31,6 +31,7 @@ REQUIRED_SCRIPTS = {
     "PrototypeFocusModeController.cs": "class PrototypeFocusModeController",
     "PrototypeRaycastInteractor.cs": "class PrototypeRaycastInteractor",
     "PrototypeInteractable.cs": "class PrototypeInteractable",
+    "PrototypeToggleInteractable.cs": "class PrototypeToggleInteractable",
 }
 
 
@@ -112,6 +113,7 @@ def main() -> None:
     focus_source = (SCRIPTS / "PrototypeFocusModeController.cs").read_text(encoding="utf-8")
     interactor_source = (SCRIPTS / "PrototypeRaycastInteractor.cs").read_text(encoding="utf-8")
     interactable_source = (SCRIPTS / "PrototypeInteractable.cs").read_text(encoding="utf-8")
+    toggle_source = (SCRIPTS / "PrototypeToggleInteractable.cs").read_text(encoding="utf-8")
     if "Time.timeScale <= 0f" not in motor_source:
         fail("jump handler must ignore input while timeScale is zero")
     if "if (_paused)" not in router_source or "_pausePanel.SetActive(false)" not in router_source:
@@ -124,9 +126,13 @@ def main() -> None:
         fail("raycast interactor must target the camera center and resolve parent interactables")
     if "public virtual void Interact()" not in interactable_source:
         fail("interactable base must expose a virtual interaction method")
+    if "targetObject.SetActive(! _targetObject.activeSelf)" in toggle_source:
+        fail("unexpected malformed toggle expression")
+    if "_targetObject.SetActive(!_targetObject.activeSelf)" not in toggle_source:
+        fail("sample toggle interactable must toggle its target object")
 
     print("Prototype static validation passed.")
-    print("Verified: Unity project shell/package pins, Gameplay action map, mobile and desktop bindings, 2 control schemes, and 10 required C# source files.")
+    print("Verified: Unity project shell/package pins, Gameplay action map, mobile and desktop bindings, 2 control schemes, and 11 required C# source files.")
     print("Also checked: pause-state guards, look-delta lifecycle, and focus-surface toggle, and neutral raycast interaction.")
     print("Note: Unity compilation and Android device behavior still require Editor/device testing.")
 
