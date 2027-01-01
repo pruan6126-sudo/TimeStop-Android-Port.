@@ -8,22 +8,18 @@ Preparar uma build Android ARM64 a partir de um projeto Unity recuperável, pres
 
 ## Estado atual
 
-- [x] Build Windows original inspecionada.
-- [x] Versão da Unity identificada: **2022.1.23f1**.
-- [x] Assemblies gerenciados e recursos serializados identificados.
-- [x] Tipos e sistemas neutros de gameplay revisados por decompilação.
-- [x] Hierarquia de cena neutra mapeada parcialmente.
-- [x] Mapeamento inicial de entrada mobile documentado.
-- [x] Primeiro helper C# para bindings de gamepad virtual adicionado.
-- [ ] Recuperar/reconstruir um projeto Unity editável e validar as cenas.
-- [ ] Integrar e compilar o helper no Unity Editor.
-- [ ] Preparar dependências e plugins para Android ARM64.
-- [ ] Montar e testar a HUD touchscreen.
-- [ ] Compilar e testar APK em dispositivo Android.
-- [x] Preparar workflow remoto para gerar a cena neutra e compilar APK Android via GameCI.
-- [ ] Configurar licença Unity Personal no GitHub Actions e executar a primeira compilação remota.
+- [x] Build Windows original inspecionada; Unity **2022.1.23f1** identificada.
+- [x] Assemblies, recursos serializados e sistemas neutros de gameplay analisados.
+- [x] Mapeamento inicial dos controles mobile documentado.
+- [x] Protótipo neutro independente criado em Godot 4.4.1.
+- [x] Workflow remoto sem licença Unity configurado para exportar Android ARM64.
+- [x] Primeiro APK Android de teste compilado e validado estruturalmente.
+- [x] APK instalado e aberto no Moto G54 (primeira confirmação visual recebida).
+- [ ] Validar no dispositivo movimento, câmera, interação, foco, pausa e parada do tempo.
+- [ ] Refinar controles e comportamento com base nos testes reais.
+- [ ] Avaliar os próximos passos de reconstrução neutra após os testes.
 
-**Ainda não existe APK.** A build recebida é um player Windows, não um projeto Unity editável. O código em `reconstruction/` é um scaffold de compatibilidade, não um projeto Unity completo.
+**Importante:** o APK atual é um protótipo Android independente em Godot, não uma conversão completa do jogo Windows. A build original é um player compilado, sem o projeto Unity editável e suas cenas-fonte.
 
 ## Requisitos conhecidos
 
