@@ -76,6 +76,10 @@ namespace TimeStop.AndroidPrototype
             {
                 _secondId = int.MinValue;
             }
+            else
+            {
+                return;
+            }
 
             if (_firstId == int.MinValue)
                 _secondId = int.MinValue;
@@ -85,8 +89,27 @@ namespace TimeStop.AndroidPrototype
 
         private void OnDisable()
         {
+            ResetPointers();
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus)
+                ResetPointers();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused)
+                ResetPointers();
+        }
+
+        private void ResetPointers()
+        {
             _firstId = int.MinValue;
             _secondId = int.MinValue;
+            _firstPosition = Vector2.zero;
+            _secondPosition = Vector2.zero;
             _previousDistance = 0f;
         }
     }
