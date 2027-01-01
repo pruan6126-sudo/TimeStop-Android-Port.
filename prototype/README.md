@@ -10,6 +10,8 @@ This folder contains small Unity UI input components for a neutral Android contr
 - `TouchPinchZoomReceiver.cs`: converts pinch pixels into a clamped camera distance.
 - `SafeAreaFitter.cs`: resizes a UI root to the current Android safe area, including orientation/size changes.
 - `PrototypeFocusModeController.cs`: toggles the dedicated pinch-zoom gesture surface with a test-only Focus action.
+- `PrototypeRaycastInteractor.cs`: performs a center-screen camera raycast when the Interact action is routed to it.
+- `PrototypeInteractable.cs`: base class for neutral scene objects that respond to raycast interaction.
 - `PrototypePlayerMotor.cs`: standalone CharacterController movement, gravity, and jump driven by test Input Actions references.
 - `PrototypeActionRouter.cs`: routes the test Interact action to a UnityEvent and toggles a prototype pause panel/time scale.
 
@@ -26,6 +28,7 @@ See [Mobile touch-control layout](docs/touch-control-layout.md) for the landscap
 5. Create a camera rig with a yaw root and a pitch pivot. Attach `TouchLookReceiver` to a scene object, assign both transforms, then connect the look surface's `OnDelta` event to `TouchLookReceiver.ApplyDelta`.
 6. For focus zoom, assign the camera transform to `TouchPinchZoomReceiver` and connect `OnPinchDelta` to `ApplyPinchDelta`.
 7. Keep visible buttons and the joystick above the gesture surfaces in the Canvas hierarchy so they receive their own pointer events.
+8. Add `PrototypeRaycastInteractor` to an always-active scene object and assign the player camera. Connect `PrototypeActionRouter`'s `On Interact` event to `PrototypeRaycastInteractor.TryInteract`. Derive simple neutral test props from `PrototypeInteractable` and configure their `On Interacted` UnityEvent in the Inspector.
 
 ## Movement and joystick
 
@@ -34,6 +37,10 @@ For the first isolated test, use Unity's `OnScreenStick` with control path `<Gam
 Add `PrototypePlayerMotor` to the player object with a `CharacterController`. Assign the `Move` (Vector2) and `Jump` (Button) actions from `PrototypeControls` through the two Input Action Reference fields. Set Movement Reference to the player yaw root so forward/sideways movement follows camera heading. The script uses prototype tuning defaults (5 m/s speed, 22 m/s² acceleration, gravity 20 m/s², 1.4 m jump height); these are not recovered original-game values. Do not attach this motor to the original game until its movement hierarchy and runtime wiring are reconstructed and validated.
 
 Add `PrototypeActionRouter` to a persistent scene object. Assign the `Interact` and `Pause` Button actions from `PrototypeControls` and optionally a pause-panel GameObject. Connect `On Interact` to the neutral interaction behavior you want to test. The pause action toggles the panel and sets `Time.timeScale` to 0/1; keep the router outside the pause panel so it remains active while paused. This is a standalone test helper, not a recovered original pause implementation.
+
+## Neutral interaction setup
+
+For a test object, create a small derived component such as `public sealed class TestSwitch : PrototypeInteractable { }`, attach it to a GameObject with a Collider, and configure the inherited `On Interacted` event in the Inspector. The raycaster ignores trigger colliders and only interacts with objects on the selected layer mask.
 
 ## Tuning
 
