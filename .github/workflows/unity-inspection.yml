@@ -57,6 +57,9 @@ jobs:
       - name: Inspect serialized PlayerInput wiring
         run: python tools/inspect_input_components.py work/input/original.zip > work/report/input-components.txt
 
+      - name: Diagnose MonoBehaviour parser and type trees
+        run: python tools/diagnose_unity_monobehaviour.py work/input/original.zip > work/report/monobehaviour-diagnostics.txt
+
       - name: Set up .NET for managed type inspection
         uses: actions/setup-dotnet@v4
         with:
