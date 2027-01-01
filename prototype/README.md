@@ -28,11 +28,11 @@ See [Mobile touch-control layout](docs/touch-control-layout.md) for the landscap
 
 ## Movement and joystick
 
-For the first isolated test, use Unity's `OnScreenStick` with control path `<Gamepad>/leftStick`. Add a test-only Input Action with that binding and make sure the test PlayerInput accepts the virtual Gamepad device. This is not yet proven for the original PlayerInput instances or their control-scheme masks.
+For the first isolated test, use Unity's `OnScreenStick` with control path `<Gamepad>/leftStick`. Use the included `Assets/Input/PrototypeControls.inputactions` asset. It contains the `Gameplay` map and the Move, Jump, Interact, and Pause actions. Make sure the test PlayerInput accepts the virtual Gamepad device. This is not yet proven for the original PlayerInput instances or their control-scheme masks.
 
-Add `PrototypePlayerMotor` to the player object with a `CharacterController`. Assign the test `Move` (Vector2) and `Jump` (Button) actions through the two Input Action Reference fields. Set Movement Reference to the player yaw root so forward/sideways movement follows camera heading. The script uses prototype tuning defaults (5 m/s speed, 22 m/s² acceleration, gravity 20 m/s², 1.4 m jump height); these are not recovered original-game values. Do not attach this motor to the original game until its movement hierarchy and runtime wiring are reconstructed and validated.
+Add `PrototypePlayerMotor` to the player object with a `CharacterController`. Assign the `Move` (Vector2) and `Jump` (Button) actions from `PrototypeControls` through the two Input Action Reference fields. Set Movement Reference to the player yaw root so forward/sideways movement follows camera heading. The script uses prototype tuning defaults (5 m/s speed, 22 m/s² acceleration, gravity 20 m/s², 1.4 m jump height); these are not recovered original-game values. Do not attach this motor to the original game until its movement hierarchy and runtime wiring are reconstructed and validated.
 
-Add `PrototypeActionRouter` to a persistent scene object. Assign the test `Interact` and `Pause` Button actions and optionally a pause-panel GameObject. Connect `On Interact` to the neutral interaction behavior you want to test. The pause action toggles the panel and sets `Time.timeScale` to 0/1; keep the router outside the pause panel so it remains active while paused. This is a standalone test helper, not a recovered original pause implementation.
+Add `PrototypeActionRouter` to a persistent scene object. Assign the `Interact` and `Pause` Button actions from `PrototypeControls` and optionally a pause-panel GameObject. Connect `On Interact` to the neutral interaction behavior you want to test. The pause action toggles the panel and sets `Time.timeScale` to 0/1; keep the router outside the pause panel so it remains active while paused. This is a standalone test helper, not a recovered original pause implementation.
 
 ## Tuning
 
