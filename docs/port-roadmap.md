@@ -2,19 +2,21 @@
 
 ## Princípios
 
-1. Trabalhar a partir da build original, não criar um jogo substituto.
-2. Preservar recursos, identidade visual, cenas e mecânicas originais sempre que tecnicamente possível.
-3. Alterar apenas o necessário para compatibilidade de plataforma, controles e estabilidade.
+1. Trabalhar a partir da build original e de um projeto Unity recuperável, sem prometer conversão direta do executável Windows.
+2. Preservar os sistemas neutros que puderem ser recuperados e validados.
+3. Alterar o mínimo necessário para compatibilidade de plataforma e controles.
 4. Não declarar uma etapa concluída sem artefato verificável ou teste correspondente.
 
 ## Etapa 1 — Recuperação do projeto
 
-- [ ] Extrair e catalogar todos os assets e dados serializados.
-- [ ] Decompilar `Assembly-CSharp.dll` e assemblies próprios.
-- [ ] Identificar cenas, objetos, referências e dependências.
-- [ ] Reconstruir um projeto Unity recuperável e documentar componentes que não possam ser restaurados automaticamente.
+- [x] Inspecionar estrutura e integridade da build Windows.
+- [x] Inventariar assemblies gerenciados, tipos e recursos serializados.
+- [x] Decompilar sistemas neutros selecionados.
+- [x] Mapear parcialmente objetos neutros de jogador/câmera nas cenas.
+- [ ] Recuperar recursos e cenas em um projeto Unity editável.
+- [ ] Validar referências serializadas, componentes e dependências no Editor.
 
-**Critério de saída:** projeto abre no Unity Editor sem erros fatais de importação; cenas e recursos originais estão associados e inventariados.
+**Critério de saída:** projeto abre no Unity Editor sem erros fatais; cenas e recursos neutros estão associados e inventariados.
 
 ## Etapa 2 — Compatibilidade Android
 
@@ -28,13 +30,15 @@
 
 ## Etapa 3 — Entrada por toque
 
-- [ ] Mapear movimento para joystick virtual.
-- [ ] Mapear câmera/olhar para arrasto na tela.
-- [ ] Criar botões de toque para pulo, interação, pausa e ações de jogo.
-- [ ] Ajustar escala e posicionamento para diferentes proporções de tela.
-- [ ] Manter suporte a controles físicos se a Unity já os reconhecer.
+- [x] Analisar bindings de teclado, mouse e gamepad existentes.
+- [x] Documentar o mapeamento de joystick virtual, câmera e botões.
+- [x] Adicionar scaffold C# para bindings de gamepad virtual.
+- [ ] Compilar o scaffold no Unity Editor e confirmar integração com Zenject.
+- [ ] Adicionar OnScreenStick/OnScreenButton à HUD.
+- [ ] Ajustar escala, safe areas e proporções de tela.
+- [ ] Validar multi-touch e cancelamento de toque.
 
-**Critério de saída:** todas as ações essenciais podem ser executadas em touchscreen sem teclado ou mouse.
+**Critério de saída:** todas as ações neutras essenciais podem ser executadas em touchscreen sem teclado ou mouse.
 
 ## Etapa 4 — Testes no dispositivo
 
@@ -47,10 +51,10 @@
 
 ## Etapa 5 — Distribuição
 
-- [ ] Automatizar build com GitHub Actions, caso a licença e o ambiente Unity permitam.
+- [ ] Automatizar build com GitHub Actions, caso o ambiente e os direitos de uso permitam.
 - [ ] Publicar APK em GitHub Releases.
 - [ ] Anexar notas de versão e limitações conhecidas.
 
 ## Estado atual
 
-O trabalho ainda está na fase de recuperação/engenharia reversa da build. O repositório não contém ainda o projeto Unity recuperado nem um APK.
+A análise técnica e o mapeamento inicial de entrada mobile estão documentados. O repositório ainda não contém um projeto Unity recuperado e validado, nem APK. O helper C# é um scaffold ainda não compilado.
