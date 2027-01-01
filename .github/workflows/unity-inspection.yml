@@ -60,7 +60,7 @@ jobs:
       - name: Diagnose MonoBehaviour parser and type trees
         run: python tools/diagnose_unity_monobehaviour.py work/input/original.zip > work/report/monobehaviour-diagnostics.txt
 
-      - name: Inspect neutral PlayerInput and PlayerSystems type trees
+      - name: Inspect neutral movement, camera, and input component type trees
         run: python tools/inspect_target_component_typetrees.py work/input/original.zip > work/report/target-component-typetrees.txt
 
       - name: Set up .NET for managed type inspection
