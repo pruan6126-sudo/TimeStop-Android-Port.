@@ -65,25 +65,45 @@ def main() -> int:
 
             print("\\nMONOSCRIPT INVENTORY")
             script_rows = []
+            script_ids = {}
             gameobject_rows = []
+            mono_rows = []
             for obj in env.objects:
                 try:
                     data = obj.read()
                     if obj.type.name == "MonoScript":
-                        script_rows.append((
+                        row = (
                             str(getattr(data, "m_AssemblyName", "") or ""),
                             str(getattr(data, "m_Namespace", "") or ""),
                             str(getattr(data, "m_ClassName", "") or ""),
                             str(getattr(data, "m_Name", "") or ""),
-                        ))
+                        )
+                        script_rows.append(row)
+                        script_ids[obj.path_id] = row
                     elif obj.type.name == "GameObject":
                         gameobject_rows.append(str(getattr(data, "m_Name", "") or ""))
+                    elif obj.type.name == "MonoBehaviour":
+                        script_ptr = getattr(data, "m_Script", None)
+                        game_ptr = getattr(data, "m_GameObject", None)
+                        script_id = getattr(script_ptr, "path_id", None)
+                        game_id = getattr(game_ptr, "path_id", None)
+                        script = script_ids.get(script_id, ("", "", "", ""))
+                        mono_rows.append((
+                            str(getattr(obj, "path_id", "")),
+                            str(game_id or ""),
+                            str(script[2] or script[3] or "unresolved"),
+                        ))
                 except Exception:
                     continue
 
             for assembly, namespace, class_name, name in sorted(set(script_rows)):
                 print(f"script assembly={assembly} namespace={namespace} class={class_name} name={name}")
             print(f"unique_monoscripts={len(set(script_rows))}")
+
+            print("\\nMONOBEHAVIOUR SCRIPT REFERENCES")
+            for component_id, gameobject_id, class_name in mono_rows:
+                print(f"monobehaviour path_id={component_id} gameobject_path_id={gameobject_id} class={class_name}")
+            print(f"monobehaviour_references={len(mono_rows)}")
 
             print("\\nGAMEOBJECT NAME SAMPLE (first 500 unique names)")
             unique_names = sorted(set(name for name in gameobject_rows if name))
