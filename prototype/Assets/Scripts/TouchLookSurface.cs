@@ -38,19 +38,33 @@ namespace TimeStop.AndroidPrototype
             if (eventData.pointerId != _activePointerId)
                 return;
 
-            Vector2 delta = eventData.delta;
-            _onDelta.Invoke(delta);
+            _onDelta.Invoke(eventData.delta);
         }
 
         public void OnPointerUp(PointerEventData eventData)
         {
-            if (eventData.pointerId != _activePointerId)
-                return;
-
-            _activePointerId = int.MinValue;
+            if (eventData.pointerId == _activePointerId)
+                ResetPointer();
         }
 
         private void OnDisable()
+        {
+            ResetPointer();
+        }
+
+        private void OnApplicationFocus(bool hasFocus)
+        {
+            if (!hasFocus)
+                ResetPointer();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused)
+                ResetPointer();
+        }
+
+        private void ResetPointer()
         {
             _activePointerId = int.MinValue;
         }
