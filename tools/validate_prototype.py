@@ -85,8 +85,19 @@ def main() -> None:
     if not {"Gamepad", "Keyboard&Mouse"}.issubset(schemes):
         fail("expected Gamepad and Keyboard&Mouse control schemes")
 
+    motor_source = (SCRIPTS / "PrototypePlayerMotor.cs").read_text(encoding="utf-8")
+    router_source = (SCRIPTS / "PrototypeActionRouter.cs").read_text(encoding="utf-8")
+    look_source = (SCRIPTS / "TouchLookSurface.cs").read_text(encoding="utf-8")
+    if "Time.timeScale <= 0f" not in motor_source:
+        fail("jump handler must ignore input while timeScale is zero")
+    if "if (_paused)" not in router_source or "_pausePanel.SetActive(false)" not in router_source:
+        fail("pause router must block interaction while paused and hide its panel on startup")
+    if "_pendingDelta" in look_source or "ConsumeDelta" in look_source:
+        fail("look surface should emit event deltas without retaining unused accumulated input")
+
     print("Prototype static validation passed.")
     print("Verified: Gameplay action map, mobile and desktop bindings, 2 control schemes, and 7 required C# source files.")
+    print("Also checked: pause-state guards and look-delta lifecycle.")
     print("Note: Unity compilation and Android device behavior still require Editor/device testing.")
 
 
