@@ -60,12 +60,22 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p work/managed
-          unzip -p work/input/original.zip '*/TimeStop1_Data/Managed/Assembly-CSharp.dll' > work/managed/Assembly-CSharp.dll
+          unzip -p work/input/original.zip 'TimeStop1_Data/Managed/Assembly-CSharp.dll' > work/managed/Assembly-CSharp.dll
           test -s work/managed/Assembly-CSharp.dll
           dotnet tool install --global ilspycmd
           export PATH="$PATH:$HOME/.dotnet/tools"
           ilspycmd --list c work/managed/Assembly-CSharp.dll > work/report/managed-types.txt
           echo "Managed type list saved."
+
+      - name: Decompile selected neutral gameplay systems
+        run: |
+          set -euo pipefail
+          mkdir -p work/report/selected-source
+          for type in Movement MouseLook InputProvider JumpHandler StopTime TimeManager SaveManager SaveData PlayerSystems PauseManager SimpleSceneLoader FocusedMovement Watch; do
+            echo "Decompiling $type"
+            ilspycmd --type "$type" work/managed/Assembly-CSharp.dll > "work/report/selected-source/$type.cs"
+          done
+          echo "Selected neutral source files saved."
 
       - name: Save inspection report
         uses: actions/upload-artifact@v4
