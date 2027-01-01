@@ -21,7 +21,7 @@ See [Mobile touch-control layout](docs/touch-control-layout.md) for the landscap
 
 ## Unity setup
 
-1. Use a clean Unity 2022.1.23f1 project and install/enable the Input System package.
+1. Open the `prototype` folder as a Unity project using Unity 2022.1.23f1. Let Unity resolve the packages listed in `Packages/manifest.json`.
 2. Create a Canvas with a Graphic Raycaster and an EventSystem using InputSystemUIInputModule. Add a full-screen SafeArea child with `SafeAreaFitter` and place controls under it.
 3. Add a transparent UI Image over the right-side look region. Keep Raycast Target enabled and attach `TouchLookSurface`. For mouse testing in the Editor, disable `Require Touch On Device`; leave it enabled for the intended touch-only surface on Android.
 4. Add a separate transparent Image for focus-mode zoom and attach `TouchPinchZoom`. Add `PrototypeFocusModeController` to an always-active scene object, assign its Focus action and the pinch-surface GameObject, then connect the Focus UI button to the same virtual Gamepad right-shoulder path. The controller enables/disables the pinch surface when focus mode is toggled.
@@ -32,7 +32,7 @@ See [Mobile touch-control layout](docs/touch-control-layout.md) for the landscap
 
 ## Movement and joystick
 
-For the first isolated test, use Unity's `OnScreenStick` with control path `<Gamepad>/leftStick`. Use the included `Assets/Input/PrototypeControls.inputactions` asset. It contains the `Gameplay` map and the Move, Jump, Interact, Pause, and Focus actions, with both Gamepad and Keyboard&Mouse control schemes. The keyboard fallback uses WASD, Space, E, Escape, and F for Editor/desktop testing. Make sure the test PlayerInput accepts the virtual Gamepad device when using on-screen controls. This is not yet proven for the original PlayerInput instances or their control-scheme masks.
+For the first isolated test, use Unity's `OnScreenStick` with control path `<Gamepad>/leftStick`. Open this `prototype` folder directly in Unity Hub. The project shell pins Unity 2022.1.23f1 and declares Input System 1.4.4 plus UGUI 1.0.0. Unity will generate its local Library and package lock on first open. Use the included `Assets/Input/PrototypeControls.inputactions` asset: its `Gameplay` map contains Move, Jump, Interact, Pause, and Focus actions, with Gamepad and Keyboard&Mouse schemes. The keyboard fallback uses WASD, Space, E, Escape, and F for Editor testing. The motor/router/focus scripts consume InputActionReference objects directly; no PlayerInput component is required.
 
 Add `PrototypePlayerMotor` to the player object with a `CharacterController`. Assign the `Move` (Vector2) and `Jump` (Button) actions from `PrototypeControls` through the two Input Action Reference fields. Set Movement Reference to the player yaw root so forward/sideways movement follows camera heading. The script uses prototype tuning defaults (5 m/s speed, 22 m/s² acceleration, gravity 20 m/s², 1.4 m jump height); these are not recovered original-game values. Do not attach this motor to the original game until its movement hierarchy and runtime wiring are reconstructed and validated.
 
@@ -62,4 +62,4 @@ For a test object, create a small derived component such as `public sealed class
 - [ ] Test at multiple aspect ratios and with Android safe areas.
 - [ ] Compile in the target Unity version and test on a physical Android device.
 
-No APK, recovered scene, or connection to the original game's runtime is claimed by these files.
+No scene or APK is included yet. The project shell and scripts are ready for Editor import/compilation, but a playable scene still needs to be assembled and validated. No recovered scene or connection to the original game's runtime is claimed by these files.
