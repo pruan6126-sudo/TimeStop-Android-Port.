@@ -49,3 +49,12 @@ Status: analysis/design only. This document does not claim an Android build or A
 - Confirm which callbacks are attached to each PlayerInput instance without inspecting unrelated explicit-content systems.
 - Confirm whether the Focus PlayerInput is activated/deactivated by neutral focus-mode code.
 - Build a small input-only Android test scene before attempting a full game adaptation.
+
+## Serialized callback wiring observed
+
+The two PlayerInput instances are not interchangeable:
+
+- Focus PlayerInput (component 10024): serialized callbacks include `FocusedRaycaster.InteractWithCurrent`, `FocusedMovement.OnRMB`, `CursorGraphic.OnRMB`, and `PauseManager.OnPauseButton`.
+- Player PlayerInput (component 10039): serialized callbacks include `JumpHandler.OnJump`, `ArtCamera.OnLMB`, `Raycaster.InteractWithCurrent`, `StopTime.ToggleTime`, `Watch.PlayAnimation`, and `ScreenEffects.ToggleTimeStopEffects`.
+
+These callback names were read from serialized PlayerInput data. They identify event wiring, but do not by themselves establish every runtime condition or prove that each callback should be exposed as a permanent visible button. The Android UI should call the same neutral gameplay actions only in their valid context.
