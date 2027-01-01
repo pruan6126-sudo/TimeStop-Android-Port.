@@ -5,7 +5,7 @@ using UnityEngine.EventSystems;
 namespace TimeStop.AndroidPrototype
 {
     /// <summary>
-    /// Captures one pointer drag and exposes accumulated screen-space delta.
+    /// Captures one pointer drag and emits per-drag screen-space delta.
     /// Attach to a transparent UI Image with Raycast Target enabled.
     /// Keep this surface separate from buttons and the movement joystick.
     /// </summary>
@@ -53,7 +53,6 @@ namespace TimeStop.AndroidPrototype
         private void OnDisable()
         {
             _activePointerId = int.MinValue;
-            _pendingDelta = Vector2.zero;
         }
     }
 }
