@@ -68,19 +68,27 @@ def main() -> int:
             script_ids = {}
             gameobject_rows = []
             mono_rows = []
-            for obj in env.objects:
+            objects = list(env.objects)
+            for obj in objects:
+                if obj.type.name != "MonoScript":
+                    continue
                 try:
                     data = obj.read()
-                    if obj.type.name == "MonoScript":
-                        row = (
-                            str(getattr(data, "m_AssemblyName", "") or ""),
-                            str(getattr(data, "m_Namespace", "") or ""),
-                            str(getattr(data, "m_ClassName", "") or ""),
-                            str(getattr(data, "m_Name", "") or ""),
-                        )
-                        script_rows.append(row)
-                        script_ids[obj.path_id] = row
-                    elif obj.type.name == "GameObject":
+                    row = (
+                        str(getattr(data, "m_AssemblyName", "") or ""),
+                        str(getattr(data, "m_Namespace", "") or ""),
+                        str(getattr(data, "m_ClassName", "") or ""),
+                        str(getattr(data, "m_Name", "") or ""),
+                    )
+                    script_rows.append(row)
+                    script_ids[obj.path_id] = row
+                except Exception:
+                    continue
+
+            for obj in objects:
+                try:
+                    data = obj.read()
+                    if obj.type.name == "GameObject":
                         gameobject_rows.append(str(getattr(data, "m_Name", "") or ""))
                     elif obj.type.name == "MonoBehaviour":
                         script_ptr = getattr(data, "m_Script", None)
