@@ -23,11 +23,25 @@ var _move_center := Vector2.ZERO
 var _move_radius := 88.0
 
 func _ready() -> void:
+    _register_desktop_actions()
     _build_world()
     _build_player()
     _build_ui()
     _player.process_mode = Node.PROCESS_MODE_ALWAYS
     _ui.process_mode = Node.PROCESS_MODE_ALWAYS
+
+func _register_desktop_actions() -> void:
+    _register_key("move_forward", KEY_W)
+    _register_key("move_back", KEY_S)
+    _register_key("move_left", KEY_A)
+    _register_key("move_right", KEY_D)
+
+func _register_key(action_name: String, keycode: Key) -> void:
+    if not InputMap.has_action(action_name):
+        InputMap.add_action(action_name)
+    var key_event := InputEventKey.new()
+    key_event.physical_keycode = keycode
+    InputMap.action_add_event(action_name, key_event)
 
 func _build_world() -> void:
     _world = Node3D.new()
@@ -124,11 +138,11 @@ func _build_ui() -> void:
     _status_label.text = "TOQUE ESQUERDO: mover  |  DIREITO: olhar"
     root.add_child(_status_label)
 
-    _add_button(root, "PULAR", Vector2(-190, -180), Vector2(174, -126), _jump)
-    _add_button(root, "INTERAGIR", Vector2(-190, -116), Vector2(174, -62), _try_interact)
-    _add_button(root, "FOCO", Vector2(-190, -52), Vector2(174, 2), _toggle_focus)
-    _add_button(root, "TEMPO", Vector2(-190, 12), Vector2(174, 66), _toggle_time)
-    _add_button(root, "PAUSA", Vector2(-190, 76), Vector2(174, 130), _toggle_pause)
+    _add_button(root, "PULAR", Vector2(-190, -180), Vector2(-16, -126), _jump)
+    _add_button(root, "INTERAGIR", Vector2(-190, -116), Vector2(-16, -62), _try_interact)
+    _add_button(root, "FOCO", Vector2(-190, -52), Vector2(-16, 2), _toggle_focus)
+    _add_button(root, "TEMPO", Vector2(-190, 12), Vector2(-16, 66), _toggle_time)
+    _add_button(root, "PAUSA", Vector2(-190, 76), Vector2(-16, 130), _toggle_pause)
 
     _pause_panel = PanelContainer.new()
     _pause_panel.set_anchors_preset(Control.PRESET_CENTER)
@@ -169,7 +183,7 @@ func _input(event: InputEvent) -> void:
                 _move_touch = event.index
                 _move_center = event.position
                 _joystick = Vector2.ZERO
-            elif event.position.x >= view_size.x * 0.46 and event.position.y < view_size.y * 0.82 and _look_touch == -1:
+            elif event.position.x >= view_size.x * 0.46 and event.position.y < view_size.y * 0.70 and _look_touch == -1:
                 _look_touch = event.index
         else:
             _touch_positions.erase(event.index)
@@ -232,8 +246,8 @@ func _try_interact() -> void:
     if hit.is_empty():
         _set_status("Nada para interagir.")
         return
-    var target: Object = hit.get("collider")
-    if target is Node and target.is_in_group("prototype_interactable"):
+    var target := hit.get("collider") as Node3D
+    if target != null and target.is_in_group("prototype_interactable"):
         var old_name := str(target.get_meta("display_name", "Objeto"))
         target.visible = not target.visible
         _set_status(old_name + ": alternado.")
