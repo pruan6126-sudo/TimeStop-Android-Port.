@@ -14,13 +14,26 @@ This folder contains small Unity UI input components for a neutral Android contr
 - `PrototypeInteractable.cs`: base class for neutral scene objects that respond to raycast interaction.
 - `PrototypeToggleInteractable.cs`: ready-to-use example that toggles a separate target object when activated.
 - `PrototypePlayerMotor.cs`: standalone CharacterController movement, gravity, and jump driven by test Input Actions references.
-- `PrototypeActionRouter.cs`: routes the test Interact action to a UnityEvent and toggles a prototype pause panel/time scale.
+- `PrototypeActionRouter.cs`: routes pause input and controls the pause panel/time scale.
+- `PrototypeSceneEventBinder.cs`: connects look, pinch and neutral interaction events.
+- `PrototypePauseResumeButton.cs`: connects the pause panel Resume button.
 
 ## Touch layout specification
 
 See [Mobile touch-control layout](docs/touch-control-layout.md) for the landscape Canvas layout, safe-area guidance, test-only Input System mappings, and acceptance checklist.
 
 ## Unity setup
+
+1. Open the `prototype` folder as a Unity project using Unity 2022.1.23f1. Let Unity resolve the packages listed in `Packages/manifest.json`.
+2. In Project Settings → Player → Other Settings, set Active Input Handling to **Input System Package (New)** or **Both**, then restart the Editor if prompted.
+3. Run **Tools → Android Prototype → Generate Input Action References**.
+4. Run **Tools → Android Prototype → Build Neutral Test Scene**. This creates `Assets/Scenes/AndroidTouchPrototype.unity`, assembles a ground/player/camera, virtual joystick and buttons, camera-look and focus-pinch surfaces, a neutral interactable prop, and a pause/resume panel. It also adds the scene to Build Settings.
+5. Run **Tools → Android Prototype → Configure Android Player** to apply landscape, ARM64, IL2CPP and minimum Android API 23 settings.
+6. Press Play in the Editor to inspect the scene and test keyboard fallback (WASD, Space, E, Escape and F). The generated look surface accepts mouse input for Editor testing.
+
+The generated scene is a standalone neutral control sandbox, not a recovered original game scene or connection to the original game's runtime.
+
+<!-- Legacy manual assembly notes below -->
 
 1. Open the `prototype` folder as a Unity project using Unity 2022.1.23f1. Let Unity resolve the packages listed in `Packages/manifest.json`.
 2. In Project Settings → Player → Other Settings, set Active Input Handling to **Input System Package (New)** or **Both**, then restart the Editor if prompted.
@@ -44,13 +57,13 @@ Add `PrototypeActionRouter` to a persistent scene object. Assign the `Interact` 
 
 After Unity imports the project, run **Tools → Android Prototype → Generate Input Action References**. The utility creates persistent assets under `Assets/Input/References` for `Move`, `Jump`, `Interact`, `Pause`, and `Focus`. Assign these assets to the corresponding `InputActionReference` fields on the motor, router, and focus controller. Existing reference assets are preserved when the menu is run again.
 
-This utility only creates reusable references to the prototype Input Actions. It does not assemble a scene, create UI, or build an APK.
+The scene builder consumes these reusable references to assemble a neutral test scene. Neither utility builds an APK.
 
 ## Android build baseline
 
 An Editor utility is included at `Assets/Editor/AndroidPlayerConfigurator.cs`. After opening the project in Unity 2022.1.23f1, run **Tools → Android Prototype → Configure Android Player** to apply the prototype's baseline: landscape orientation, ARM64, IL2CPP, and minimum Android API 23. This changes Player Settings only; it does not install the Android toolchain or create an APK.
 
-In Unity Hub, install **Android Build Support**, including **Android SDK & NDK Tools** and **OpenJDK**. Before attempting a build, confirm Unity recognizes the Android module and that the prototype has a real scene added to Build Settings. No scene is included yet, so the project is not currently buildable as an APK.
+In Unity Hub, install **Android Build Support**, including **Android SDK & NDK Tools** and **OpenJDK**. Before attempting a build, confirm Unity recognizes the Android module, the generated scene compiles, and the scene is included in Build Settings. An APK has not been built or tested yet.
 
 ## Neutral interaction setup
 
@@ -76,4 +89,4 @@ For a test object, attach `PrototypeToggleInteractable` to a GameObject with a C
 - [ ] Test at multiple aspect ratios and with Android safe areas.
 - [ ] Compile in the target Unity version and test on a physical Android device.
 
-No scene or APK is included yet. The project shell and scripts are ready for Editor import/compilation, but a playable scene still needs to be assembled and validated. No recovered scene or connection to the original game's runtime is claimed by these files.
+The Editor utility can generate a neutral playable control sandbox, but the generated scene still needs to be opened, compiled and tested in Unity. No APK or connection to the original game's runtime is claimed.
