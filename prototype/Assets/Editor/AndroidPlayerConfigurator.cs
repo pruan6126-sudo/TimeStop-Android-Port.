@@ -42,7 +42,7 @@ namespace TimeStop.AndroidPrototype.Editor
                 "Android Player baseline applied. ARM64/IL2CPP, landscape, min API 23. " +
                 "Install Android Build Support + SDK/NDK + OpenJDK in Unity Hub. " +
                 "A scene is still required before an APK can be built.");
-            EditorUtility.DisplayDialog(
+            if (!Application.isBatchMode) EditorUtility.DisplayDialog(
                 "Android settings configured",
                 "Baseline Android Player settings were applied. This is not an APK build. " +
                 "Install Android Build Support (SDK, NDK and OpenJDK) and add a tested scene before building.",
