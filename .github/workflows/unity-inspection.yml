@@ -60,7 +60,18 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p work/managed
-          unzip -p work/input/original.zip 'TimeStop1_Data/Managed/Assembly-CSharp.dll' > work/managed/Assembly-CSharp.dll
+          python - <<'PY'
+          import zipfile
+          archive = "work/input/original.zip"
+          target = "Assembly-CSharp.dll"
+          with zipfile.ZipFile(archive) as z:
+              matches = [name for name in z.namelist() if name.endswith("/Managed/" + target)]
+              if len(matches) != 1:
+                  raise SystemExit(f"Expected one managed assembly, found: {matches}")
+              with z.open(matches[0]) as src, open("work/managed/Assembly-CSharp.dll", "wb") as dst:
+                  dst.write(src.read())
+              print(f"Extracted: {matches[0]}")
+          PY
           test -s work/managed/Assembly-CSharp.dll
           dotnet tool install --global ilspycmd
           export PATH="$PATH:$HOME/.dotnet/tools"
