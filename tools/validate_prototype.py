@@ -68,8 +68,25 @@ def main() -> None:
         if marker not in source:
             fail(f"{filename} does not declare {marker}")
 
+    desktop_bindings = {
+        ("Move", "<Keyboard>/w"),
+        ("Move", "<Keyboard>/s"),
+        ("Move", "<Keyboard>/a"),
+        ("Move", "<Keyboard>/d"),
+        ("Jump", "<Keyboard>/space"),
+        ("Interact", "<Keyboard>/e"),
+        ("Pause", "<Keyboard>/escape"),
+    }
+    available = {(b.get("action"), b.get("path")) for b in bindings}
+    missing_desktop = desktop_bindings - available
+    if missing_desktop:
+        fail(f"missing desktop test bindings: {sorted(missing_desktop)}")
+    schemes = {item.get("name") for item in asset.get("controlSchemes", [])}
+    if not {"Gamepad", "Keyboard&Mouse"}.issubset(schemes):
+        fail("expected Gamepad and Keyboard&Mouse control schemes")
+
     print("Prototype static validation passed.")
-    print("Verified: Gameplay action map, 4 action types/bindings, and 7 required C# source files.")
+    print("Verified: Gameplay action map, mobile and desktop bindings, 2 control schemes, and 7 required C# source files.")
     print("Note: Unity compilation and Android device behavior still require Editor/device testing.")
 
 
