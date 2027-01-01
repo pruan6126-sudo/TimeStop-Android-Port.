@@ -8,6 +8,8 @@ const INTERACT_DISTANCE := 3.5
 var _player: CharacterBody3D
 var _camera: Camera3D
 var _world: Node3D
+var _time_demo: Node3D
+var _time_demo_base_y := 1.0
 var _ui: CanvasLayer
 var _joystick := Vector2.ZERO
 var _look_touch := -1
@@ -83,6 +85,41 @@ func _build_world() -> void:
 
     _make_interactable(Vector3(0, 0.65, -4), "Neutral test object")
     _make_interactable(Vector3(3, 0.65, -7), "Second test object")
+    _make_time_demo()
+
+
+func _make_time_demo() -> void:
+    _time_demo = Node3D.new()
+    _time_demo.name = "TimeStopVisualTest"
+    _time_demo.position = Vector3(-2.2, _time_demo_base_y, -5.5)
+    _world.add_child(_time_demo)
+
+    var orb := MeshInstance3D.new()
+    var sphere := SphereMesh.new()
+    sphere.radius = 0.42
+    sphere.height = 0.84
+    orb.mesh = sphere
+    var glow := StandardMaterial3D.new()
+    glow.albedo_color = Color(0.2, 0.82, 0.95)
+    glow.emission_enabled = true
+    glow.emission = Color(0.08, 0.45, 0.7)
+    glow.roughness = 0.28
+    orb.material_override = glow
+    _time_demo.add_child(orb)
+
+    var ring := MeshInstance3D.new()
+    var torus := TorusMesh.new()
+    torus.inner_radius = 0.52
+    torus.outer_radius = 0.59
+    ring.mesh = torus
+    ring.rotation_degrees.x = 65
+    ring.material_override = _material(Color(0.75, 0.48, 0.95))
+    _time_demo.add_child(ring)
+
+func _process(delta: float) -> void:
+    if _time_demo != null and not _time_stopped:
+        _time_demo.rotate_y(delta * 1.4)
+        _time_demo.position.y = _time_demo_base_y + sin(Time.get_ticks_msec() * 0.0018) * 0.16
 
 func _material(color: Color) -> StandardMaterial3D:
     var mat := StandardMaterial3D.new()
