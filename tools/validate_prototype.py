@@ -57,7 +57,6 @@ def main() -> None:
 
     if not ASSET.is_file():
         fail(f"missing Input Actions asset: {ASSET.relative_to(ROOT)}")
-
     try:
         asset = json.loads(ASSET.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
@@ -67,7 +66,6 @@ def main() -> None:
     gameplay = maps.get("Gameplay")
     if gameplay is None:
         fail("Input Actions asset has no Gameplay map")
-
     actions = {item.get("name"): item for item in gameplay.get("actions", [])}
     bindings = gameplay.get("bindings", [])
     for name, (expected_type, expected_control, expected_path) in REQUIRED_ACTIONS.items():
@@ -110,6 +108,7 @@ def main() -> None:
     motor_source = (SCRIPTS / "PrototypePlayerMotor.cs").read_text(encoding="utf-8")
     router_source = (SCRIPTS / "PrototypeActionRouter.cs").read_text(encoding="utf-8")
     look_source = (SCRIPTS / "TouchLookSurface.cs").read_text(encoding="utf-8")
+    pinch_source = (SCRIPTS / "TouchPinchZoom.cs").read_text(encoding="utf-8")
     focus_source = (SCRIPTS / "PrototypeFocusModeController.cs").read_text(encoding="utf-8")
     interactor_source = (SCRIPTS / "PrototypeRaycastInteractor.cs").read_text(encoding="utf-8")
     interactable_source = (SCRIPTS / "PrototypeInteractable.cs").read_text(encoding="utf-8")
@@ -128,10 +127,15 @@ def main() -> None:
         fail("interactable base must expose a virtual interaction method")
     if "_targetObject.SetActive(!_targetObject.activeSelf)" not in toggle_source:
         fail("sample toggle interactable must toggle its target object")
+    for label, source in (("look", look_source), ("pinch", pinch_source)):
+        if "OnApplicationFocus(bool hasFocus)" not in source or "OnApplicationPause(bool paused)" not in source:
+            fail(f"{label} gesture input must clear pointer state after app focus loss or pause")
+        if "ResetPointer" not in source and "ResetPointers" not in source:
+            fail(f"{label} gesture input must provide a pointer reset path")
 
     print("Prototype static validation passed.")
     print("Verified: Unity project shell/package pins, Gameplay action map, mobile and desktop bindings, 2 control schemes, and 11 required C# source files.")
-    print("Also checked: pause-state guards, look-delta lifecycle, and focus-surface toggle, and neutral raycast interaction.")
+    print("Also checked: pause safeguards, neutral raycast interaction, focus mode, and touch reset after Android app interruptions.")
     print("Note: Unity compilation and Android device behavior still require Editor/device testing.")
 
 
