@@ -19,7 +19,8 @@ This document defines the first playable touch layout for the neutral mechanics 
 | Jump | Bottom-right, above bottom safe-area edge; 105–125 px | Virtual Gamepad buttonSouth |
 | Interact | Right side, slightly above Jump; 90–110 px | Virtual Gamepad buttonWest |
 | Pause | Top-right, inside safe area; 70–85 px | Virtual Gamepad start |
-| Focus zoom | Two-finger pinch on focus/look region | Pinch delta drives focus camera distance |
+| Focus mode | Dedicated button; `<Gamepad>/rightShoulder` | Enables/disables the focus gesture surface |
+| Focus zoom | Two-finger pinch on focus gesture region | Pinch delta drives focus camera distance |
 
 These are newly chosen prototype mappings. They are not asserted to be the original game's bindings.
 
