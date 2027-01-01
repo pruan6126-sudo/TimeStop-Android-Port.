@@ -40,6 +40,12 @@ Add `PrototypePlayerMotor` to the player object with a `CharacterController`. As
 
 Add `PrototypeActionRouter` to a persistent scene object. Assign the `Interact` and `Pause` Button actions from `PrototypeControls` and optionally a pause-panel GameObject. Connect `On Interact` to the neutral interaction behavior you want to test. The pause action toggles the panel and sets `Time.timeScale` to 0/1; keep the router outside the pause panel so it remains active while paused. This is a standalone test helper, not a recovered original pause implementation.
 
+## Input Action reference assets
+
+After Unity imports the project, run **Tools → Android Prototype → Generate Input Action References**. The utility creates persistent assets under `Assets/Input/References` for `Move`, `Jump`, `Interact`, `Pause`, and `Focus`. Assign these assets to the corresponding `InputActionReference` fields on the motor, router, and focus controller. Existing reference assets are preserved when the menu is run again.
+
+This utility only creates reusable references to the prototype Input Actions. It does not assemble a scene, create UI, or build an APK.
+
 ## Android build baseline
 
 An Editor utility is included at `Assets/Editor/AndroidPlayerConfigurator.cs`. After opening the project in Unity 2022.1.23f1, run **Tools → Android Prototype → Configure Android Player** to apply the prototype's baseline: landscape orientation, ARM64, IL2CPP, and minimum Android API 23. This changes Player Settings only; it does not install the Android toolchain or create an APK.
