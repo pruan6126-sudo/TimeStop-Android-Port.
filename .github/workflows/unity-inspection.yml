@@ -82,7 +82,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p work/report/selected-source
-          for type in Movement MouseLook InputProvider JumpHandler StopTime TimeManager SaveManager SaveData PlayerSystems PauseManager SimpleSceneLoader FocusedMovement Watch; do
+          for type in Gravity Movement MouseLook InputProvider InputActions JumpHandler StopTime TimeManager SaveManager SaveData PlayerSystems PauseManager SimpleSceneLoader FocusedMovement Watch; do
             echo "Decompiling $type"
             ilspycmd --type "$type" work/managed/Assembly-CSharp.dll > "work/report/selected-source/$type.cs"
           done
