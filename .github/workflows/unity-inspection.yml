@@ -57,6 +57,9 @@ jobs:
       - name: Inspect serialized PlayerInput wiring
         run: python tools/inspect_input_components.py work/input/original.zip > work/report/input-components.txt
 
+      - name: Build safe neutral scene graph
+        run: python tools/inspect_neutral_scene_graph.py work/input/original.zip > work/report/safe-neutral-scene-graph.txt
+
       - name: Diagnose MonoBehaviour parser and type trees
         run: python tools/diagnose_unity_monobehaviour.py work/input/original.zip > work/report/monobehaviour-diagnostics.txt
 
