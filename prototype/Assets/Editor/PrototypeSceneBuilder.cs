@@ -96,11 +96,10 @@ namespace TimeStop.AndroidPrototype.Editor
             OnScreenStick stick = leftStick.AddComponent<OnScreenStick>();
             stick.controlPath = "<Gamepad>/leftStick";
             stick.movementRange = 75f;
-            stick.dynamicOrigin = false;
 
             GameObject look = MakeImage("Camera Look Surface", safe.transform, Vector2.zero, Vector2.zero, new Vector2(0.48f, 0f), new Vector2(1f, 1f), Vector2.zero, new Color(1, 1, 1, 0.001f));
             TouchLookSurface lookSurface = look.AddComponent<TouchLookSurface>();
-            Assign(lookSurface, "_requireTouchOnDevice", false);
+            AssignBool(lookSurface, "_requireTouchOnDevice", false);
 
             GameObject focusSurface = MakeImage("Focus Pinch Surface", safe.transform, Vector2.zero, Vector2.zero, new Vector2(0.48f, 0f), new Vector2(1f, 1f), Vector2.zero, new Color(0.3f, 0.5f, 0.9f, 0.025f));
             TouchPinchZoom pinch = focusSurface.AddComponent<TouchPinchZoom>();
@@ -155,6 +154,13 @@ namespace TimeStop.AndroidPrototype.Editor
         {
             SerializedObject serialized = new SerializedObject(target);
             serialized.FindProperty(property).objectReferenceValue = value;
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void AssignBool(Object target, string property, bool value)
+        {
+            SerializedObject serialized = new SerializedObject(target);
+            serialized.FindProperty(property).boolValue = value;
             serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
