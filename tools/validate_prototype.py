@@ -33,6 +33,8 @@ REQUIRED_SCRIPTS = {
     "PrototypeRaycastInteractor.cs": "class PrototypeRaycastInteractor",
     "PrototypeInteractable.cs": "class PrototypeInteractable",
     "PrototypeToggleInteractable.cs": "class PrototypeToggleInteractable",
+    "PrototypeSceneEventBinder.cs": "class PrototypeSceneEventBinder",
+    "PrototypePauseResumeButton.cs": "class PrototypePauseResumeButton",
 }
 
 
@@ -117,6 +119,14 @@ def main() -> None:
         if marker not in reference_source:
             fail(f"Input Action reference generator is missing {marker}")
 
+    scene_builder = EDITOR_SCRIPTS / "PrototypeSceneBuilder.cs"
+    if not scene_builder.is_file():
+        fail("missing neutral scene builder Editor utility")
+    builder_source = scene_builder.read_text(encoding="utf-8")
+    for marker in ("Build Neutral Test Scene", "AndroidTouchPrototype.unity", "OnScreenStick", "TouchLookSurface", "TouchPinchZoom", "EditorBuildSettings.scenes"):
+        if marker not in builder_source:
+            fail(f"scene builder is missing {marker}")
+
     android_source = android_config.read_text(encoding="utf-8")
     for marker in ("Configure Android Player", "AndroidArchitecture.ARM64", "ScriptingImplementation.IL2CPP", "UIOrientation.LandscapeLeft"):
         if marker not in android_source:
@@ -130,6 +140,8 @@ def main() -> None:
     interactor_source = (SCRIPTS / "PrototypeRaycastInteractor.cs").read_text(encoding="utf-8")
     interactable_source = (SCRIPTS / "PrototypeInteractable.cs").read_text(encoding="utf-8")
     toggle_source = (SCRIPTS / "PrototypeToggleInteractable.cs").read_text(encoding="utf-8")
+    binder_source = (SCRIPTS / "PrototypeSceneEventBinder.cs").read_text(encoding="utf-8")
+    resume_source = (SCRIPTS / "PrototypePauseResumeButton.cs").read_text(encoding="utf-8")
     if "Time.timeScale <= 0f" not in motor_source:
         fail("jump handler must ignore input while timeScale is zero")
     if "if (_paused)" not in router_source or "_pausePanel.SetActive(false)" not in router_source:
@@ -144,6 +156,10 @@ def main() -> None:
         fail("interactable base must expose a virtual interaction method")
     if "_targetObject.SetActive(!_targetObject.activeSelf)" not in toggle_source:
         fail("sample toggle interactable must toggle its target object")
+    if "OnDelta.AddListener" not in binder_source or "OnPinchDelta.AddListener" not in binder_source or "TryInteract()" not in binder_source:
+        fail("scene event binder must connect look, pinch and neutral interaction")
+    if "_router.Resume()" not in resume_source:
+        fail("pause resume button must call the pause router")
     for label, source in (("look", look_source), ("pinch", pinch_source)):
         if "OnApplicationFocus(bool hasFocus)" not in source or "OnApplicationPause(bool paused)" not in source:
             fail(f"{label} gesture input must clear pointer state after app focus loss or pause")
@@ -151,8 +167,8 @@ def main() -> None:
             fail(f"{label} gesture input must provide a pointer reset path")
 
     print("Prototype static validation passed.")
-    print("Verified: Unity project shell/package pins, Gameplay action map, mobile and desktop bindings, 2 control schemes, and 11 required C# source files.")
-    print("Also checked: pause safeguards, neutral raycast interaction, focus mode, Android touch reset, and Android Player baseline configurator.")
+    print("Verified: Unity project shell/package pins, Gameplay action map, mobile and desktop bindings, 2 control schemes, and 13 required C# source files.")
+    print("Also checked: pause safeguards, neutral raycast interaction, focus mode, Android touch reset, and Android Player baseline configurator, neutral scene builder, and runtime event wiring.")
     print("Note: Unity compilation and Android device behavior still require Editor/device testing.")
 
 
