@@ -154,12 +154,7 @@ def main():
                         parent[go_key] = transforms.get((asset_name(p), p.path_id))
             elif obj.type.name == "MonoBehaviour":
                 # MonoBehaviour has no usable type tree in this build; read its serialized PPtr header directly.
-                if asset_name(obj) == "level1" and raw_header_samples < 24:
-                    raw = obj.get_raw_data()
-                    offsets = {off: (raw_pptr(obj, off).file_id, raw_pptr(obj, off).path_id) if raw_pptr(obj, off) else None for off in (0, 4, 8, 12, 16, 20, 24, 28, 32)}
-                    print(f"LEVEL1_MONO_RAW object={obj.path_id} bytes={raw[:72].hex()} pptrs={offsets}")
-                    raw_header_samples += 1
-                script_ptr = raw_pptr(obj, 16)
+                script_ptr = raw_pptr(obj, 12)
                 script_obj = resolve(script_ptr, obj)
                 cls = ""
                 if script_obj is not None:
