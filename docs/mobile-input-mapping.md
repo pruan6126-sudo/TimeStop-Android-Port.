@@ -1,51 +1,52 @@
 # Android touch input mapping
 
-## Evidence from the recovered input actions
+## Verified input-action findings
 
-The decompiled `InputActions` asset already binds:
+The decompiled `InputActions` source embeds the original Input System action asset. Its actual bindings show:
 
-- `Player.Move` to `<Gamepad>/leftStick`.
-- `Player.Look` to `<Gamepad>/rightStick` and `<Pointer>/delta` (the latter includes the Touch binding group).
-- `Player.Jump` only to the Space key.
-- `Player.Interact` only to E.
-- `Player.Pause` only to Escape.
-- `Player.Throw` only to Q.
-- `Player.LMB` and `Player.RMB` to mouse buttons. The RMB binding advertises multiple control-scheme groups, but its actual path is still the mouse right button.
-
-This means the cleanest first compatibility layer is to reuse the existing gamepad actions through Unity Input System's virtual on-screen gamepad controls.
-
-## Runtime binding helper
-
-`reconstruction/Assets/Scripts/Mobile/MobileInputBindings.cs` adds missing gamepad bindings to the recovered player actions at runtime. It does not replace movement, camera, jump, interaction, or time logic. It only maps virtual gamepad controls to the existing action names.
-
-| On-screen control | Virtual gamepad path | Existing action |
+| Action | Existing bindings | Finding |
 |---|---|---|
-| Left virtual stick | `<Gamepad>/leftStick` | Move |
-| Right virtual stick | `<Gamepad>/rightStick` | Look |
-| Jump button | `<Gamepad>/buttonSouth` | Jump |
-| Interact button | `<Gamepad>/buttonWest` | Interact |
-| Pause button | `<Gamepad>/start` | Pause |
-| Throw button | `<Gamepad>/rightShoulder` | Throw |
-| Primary click button | `<Gamepad>/leftTrigger` | LMB |
-| Secondary / hold button | `<Gamepad>/rightTrigger` | RMB and RMBHold |
+| `Player.Move` | `<Gamepad>/leftStick`, D-pad, keyboard, joystick, XR axis | No direct touchscreen joystick binding. |
+| `Player.Look` | `<Gamepad>/rightStick`, `<Pointer>/delta` in Keyboard&Mouse and Touch groups, joystick hat | Pointer delta is already associated with the Touch control scheme. |
+| `Player.MouseDelta` | `<Pointer>/delta` | Pass-through pointer delta. |
+| `Player.Jump` | `<Keyboard>/space` | No gamepad or touch binding in the original action definition. |
+| `Player.Interact` | `<Keyboard>/e` | No gamepad or touch binding in the original action definition. |
+| `Player.Pause` | `<Keyboard>/escape` | No gamepad or touch binding in the original action definition. |
+| `Player.Throw` | `<Keyboard>/q` | No gamepad or touch binding in the original action definition. |
+| `Player.RMB` | `<Mouse>/rightButton` | Binding groups include Keyboard&Mouse, Gamepad, Touch, Joystick and XR, but the path remains a mouse button. |
 
-## Unity scene setup (once a recoverable project exists)
+The declared Touch control scheme lists `<Touchscreen>` as its device. This does not automatically make virtual Gamepad controls available when the PlayerInput component is restricted to the Touch scheme.
 
-1. Ensure the Unity Input System package and its On-Screen Controls are available.
-2. Add `MobileInputBindings` to an object in the player scene that is covered by the existing Zenject scene/container setup. It requires the existing `InputProvider` binding.
-3. Add two `OnScreenStick` components to the mobile HUD. Set their control paths to `<Gamepad>/leftStick` and `<Gamepad>/rightStick`.
-4. Add `OnScreenButton` components for the paths in the table above.
-5. Keep the HUD out of the central camera area and test multi-touch: movement and camera look must work simultaneously.
-6. Check safe areas, aspect ratios, touch cancellation, and whether UI buttons block camera-look drags.
+## Important integration caveat
 
-Do not add these components to the original scene until the recovered scene and Zenject bindings have been validated.
+The recovered code shows two input-related paths:
+
+- `InputProvider` lazily creates a new `InputActions` wrapper and enables its asset.
+- `PlayerSystems` also contains serialized `PlayerInput` components for world and focused input.
+
+The available metadata does not yet prove whether the PlayerInput components use the same action asset instance, how their control schemes are selected, or whether their binding masks constrain the wrapper's actions.
+
+Therefore, adding virtual Gamepad bindings to the InputProvider asset alone is not yet proven to drive every original input consumer. The existing `MobileInputBindings.cs` remains an integration scaffold and must not be considered validated.
+
+## Candidate Android approaches
+
+1. **Native Touch scheme:** use touchscreen pointer delta for camera look and implement a dedicated touch joystick/button bridge that writes into the actual actions used by the gameplay systems.
+2. **Virtual Gamepad scheme:** use Unity Input System `OnScreenStick` and `OnScreenButton`, but only after confirming that the relevant PlayerInput and InputProvider actions accept the virtual Gamepad device and do not filter it out under the Touch scheme.
+
+The next implementation decision depends on tracing the PlayerInput action asset, control-scheme selection, and Zenject binding for InputProvider.
 
 ## Scene evidence and limitations
 
-The metadata scan found a `Player` GameObject with a `CharacterController`, and a `Main Camera` under `Player`. It also found another `Main Camera` under `Poses / Shop`, which is likely a separate scene/context and must not be confused with the player camera. A `GameLogic` object is a child of `Player`.
+The metadata scan found:
 
-The automated component-reference resolver did not resolve the component list for the relevant objects. Therefore, the report does **not** prove that these objects have only the listed components, nor does it establish all serialized references.
+- `Player` with a `CharacterController`.
+- `Player / Main Camera` with Camera and AudioListener.
+- `Player / GameLogic`.
+- `UI / PauseCanvas`.
+- A separate `Poses / Shop / Main Camera`, which should not be confused with the player camera.
+
+The automated component-reference resolver did not resolve the complete component list for the relevant objects. The scene hierarchy report is partial evidence, not a complete recovered scene.
 
 ## Status
 
-This is a source-level compatibility scaffold and a documented mapping. It has not been compiled in Unity, attached to a recovered scene, or tested on Android. No APK is produced by this step.
+The bindings above were read from the decompiled action asset. No mobile input implementation has yet been compiled in Unity, connected to the recovered scene, or tested on Android. No APK is produced by this step.
