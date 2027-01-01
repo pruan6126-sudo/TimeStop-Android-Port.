@@ -15,6 +15,10 @@ def safe_extract(z, dst):
     z.extractall(dst)
 
 
+def ptr_id(value):
+    return getattr(value, "path_id", None)
+
+
 def resolve(ptr):
     if ptr is None:
         return None
@@ -96,7 +100,9 @@ def main():
                     go_data = read_ptr(go_ptr)
                     go_name = str(getattr(go_data, "m_Name", "") or "") if go_data else "unresolved"
                     hits.append((obj, data, cls, go_name, go_ptr))
-            except Exception:
+            except Exception as exc:
+                if len(hits) < 3:
+                    print(f"component_parse_warning object_path_id={getattr(obj, 'path_id', '?')} error={type(exc).__name__}: {exc}")
                 continue
         print(f"known_monoscripts={len(script_names)}")
         print(f"matched_components={len(hits)}")
