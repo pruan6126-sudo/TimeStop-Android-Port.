@@ -1,5 +1,4 @@
 #if UNITY_EDITOR
-using System.IO;
 using TimeStop.AndroidPrototype;
 using UnityEditor;
 using UnityEditor.SceneManagement;
@@ -8,7 +7,6 @@ using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
 using UnityEngine.InputSystem.OnScreen;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace TimeStop.AndroidPrototype.Editor
@@ -133,9 +131,7 @@ namespace TimeStop.AndroidPrototype.Editor
             Assign(resumeHook, "_router", router);
             Assign(router, "_pausePanel", pausePanel);
 
-            EventSystem eventSystem = new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule)).GetComponent<EventSystem>();
-            InputSystemUIInputModule uiModule = eventSystem.GetComponent<InputSystemUIInputModule>();
-            uiModule.AssignDefaultActions();
+            new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
 
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene, ScenePath);
