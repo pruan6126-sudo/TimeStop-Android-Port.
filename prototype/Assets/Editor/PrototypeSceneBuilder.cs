@@ -31,7 +31,7 @@ namespace TimeStop.AndroidPrototype.Editor
             InputActionReference focus = Load("Focus");
             if (!move || !jump || !interact || !pause || !focus)
             {
-                EditorUtility.DisplayDialog("Input references missing",
+                if (!Application.isBatchMode) EditorUtility.DisplayDialog("Input references missing",
                     "Run Tools > Android Prototype > Generate Input Action References first, then run this command again.", "OK");
                 return;
             }
@@ -138,7 +138,7 @@ namespace TimeStop.AndroidPrototype.Editor
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
-            EditorUtility.DisplayDialog("Neutral test scene created",
+            if (!Application.isBatchMode) EditorUtility.DisplayDialog("Neutral test scene created",
                 "Saved Assets/Scenes/AndroidTouchPrototype.unity and added it to Build Settings. This scene is a neutral control sandbox, not a recovered original game scene. Unity compilation and Android device testing are still required.",
                 "OK");
         }
