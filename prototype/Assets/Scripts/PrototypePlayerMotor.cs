@@ -105,7 +105,7 @@ namespace TimeStop.AndroidPrototype
 
         private void OnJumpPerformed(InputAction.CallbackContext context)
         {
-            if (_controller == null || !_controller.enabled || !_controller.isGrounded)
+            if (Time.timeScale <= 0f || _controller == null || !_controller.enabled || !_controller.isGrounded)
                 return;
 
             _verticalVelocity = Mathf.Sqrt(2f * _gravity * _jumpHeight);
