@@ -168,11 +168,11 @@ func _build_ui() -> void:
     root.add_child(_joystick_knob)
     _update_joystick_visual()
 
-    _add_button(root, "PULAR", Vector2(-190, -180), Vector2(-16, -126), _jump)
-    _add_button(root, "INTERAGIR", Vector2(-190, -116), Vector2(-16, -62), _try_interact)
-    _add_button(root, "FOCO", Vector2(-190, -52), Vector2(-16, 2), _toggle_focus)
-    _add_button(root, "TEMPO", Vector2(-190, 12), Vector2(-16, 66), _toggle_time)
-    _add_button(root, "PAUSA", Vector2(-190, 76), Vector2(-16, 130), _toggle_pause)
+    _add_button(root, "PULAR", Vector2(-190, -330), Vector2(-16, -276), _jump)
+    _add_button(root, "INTERAGIR", Vector2(-190, -266), Vector2(-16, -212), _try_interact)
+    _add_button(root, "FOCO", Vector2(-190, -202), Vector2(-16, -148), _toggle_focus)
+    _add_button(root, "TEMPO", Vector2(-190, -138), Vector2(-16, -84), _toggle_time)
+    _add_button(root, "PAUSA", Vector2(-190, -74), Vector2(-16, -20), _toggle_pause)
 
     _pause_panel = PanelContainer.new()
     _pause_panel.set_anchors_preset(Control.PRESET_CENTER)
