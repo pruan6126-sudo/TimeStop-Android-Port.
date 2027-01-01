@@ -27,7 +27,7 @@ jobs:
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
-          packages: "platform-tools platforms;android-35 build-tools;35.0.0"
+          packages: "platform-tools platforms;android-34 build-tools;34.0.0"
 
       - name: Export Android SDK paths
         run: |
@@ -74,7 +74,12 @@ jobs:
       - name: Export ARM64 Android debug APK
         run: |
           mkdir -p godot-prototype/build
-          "$GODOT_BIN" --headless --path godot-prototype --export-debug Android build/TimeStop-Neutral-Prototype.apk
+          echo "Android SDK: $ANDROID_HOME"
+          echo "Java: $JAVA_HOME"
+          test -d "$ANDROID_HOME/platforms/android-34"
+          test -d "$ANDROID_HOME/build-tools/34.0.0"
+          find "$HOME/.local/share/godot/export_templates/4.4.1.stable" -maxdepth 1 -type f -printf "%f\\n" | head -20
+          "$GODOT_BIN" --headless --verbose --path godot-prototype --export-debug Android build/TimeStop-Neutral-Prototype.apk
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
