@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Static validation for the standalone Android touch prototype.
+
+This does not compile Unity C# or replace an Editor/device test.
+"""
+import json
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+ASSET = ROOT / "prototype/Assets/Input/PrototypeControls.inputactions"
+SCRIPTS = ROOT / "prototype/Assets/Scripts"
+
+REQUIRED_ACTIONS = {
+    "Move": ("Value", "Vector2", "<Gamepad>/leftStick"),
+    "Jump": ("Button", "Button", "<Gamepad>/buttonSouth"),
+    "Interact": ("Button", "Button", "<Gamepad>/buttonWest"),
+    "Pause": ("Button", "Button", "<Gamepad>/start"),
+}
+REQUIRED_SCRIPTS = {
+    "PrototypePlayerMotor.cs": "class PrototypePlayerMotor",
+    "PrototypeActionRouter.cs": "class PrototypeActionRouter",
+    "TouchLookSurface.cs": "class TouchLookSurface",
+    "TouchLookReceiver.cs": "class TouchLookReceiver",
+    "TouchPinchZoom.cs": "class TouchPinchZoom",
+    "TouchPinchZoomReceiver.cs": "class TouchPinchZoomReceiver",
+    "SafeAreaFitter.cs": "class SafeAreaFitter",
+}
+
+
+def fail(message: str) -> None:
+    print(f"ERROR: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+
+def main() -> None:
+    if not ASSET.is_file():
+        fail(f"missing Input Actions asset: {ASSET.relative_to(ROOT)}")
+
+    try:
+        asset = json.loads(ASSET.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        fail(f"Input Actions JSON is invalid: {exc}")
+
+    maps = {item.get("name"): item for item in asset.get("maps", [])}
+    gameplay = maps.get("Gameplay")
+    if gameplay is None:
+        fail("Input Actions asset has no Gameplay map")
+
+    actions = {item.get("name"): item for item in gameplay.get("actions", [])}
+    bindings = gameplay.get("bindings", [])
+    for name, (expected_type, expected_control, expected_path) in REQUIRED_ACTIONS.items():
+        action = actions.get(name)
+        if action is None:
+            fail(f"missing Gameplay action: {name}")
+        if action.get("type") != expected_type:
+            fail(f"{name} has type {action.get('type')}, expected {expected_type}")
+        if action.get("expectedControlType") != expected_control:
+            fail(f"{name} has wrong expectedControlType")
+        if not any(b.get("action") == name and b.get("path") == expected_path for b in bindings):
+            fail(f"{name} is missing binding {expected_path}")
+
+    for filename, marker in REQUIRED_SCRIPTS.items():
+        path = SCRIPTS / filename
+        if not path.is_file():
+            fail(f"missing C# script: {path.relative_to(ROOT)}")
+        source = path.read_text(encoding="utf-8")
+        if marker not in source:
+            fail(f"{filename} does not declare {marker}")
+
+    print("Prototype static validation passed.")
+    print("Verified: Gameplay action map, 4 action types/bindings, and 7 required C# source files.")
+    print("Note: Unity compilation and Android device behavior still require Editor/device testing.")
+
+
+if __name__ == "__main__":
+    main()
