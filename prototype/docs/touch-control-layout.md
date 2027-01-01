@@ -69,6 +69,7 @@ These are prototype starting values, not recovered original values. The original
 - Dragging in the look region rotates the camera without moving the joystick.
 - Holding Jump produces one press and release, not repeated synthetic taps.
 - Interact and Pause trigger only their own actions.
+- Interact raycasts from the center of the player camera and invokes only an enabled neutral `PrototypeInteractable` target.
 - Pause remains usable when gameplay time is paused; avoid relying on scaled-time animations for the pause UI.
 - Pinch zoom works with two fingers and does not steal joystick/button touches.
 - Controls remain inside safe areas at common 16:9 and taller phone aspect ratios.
