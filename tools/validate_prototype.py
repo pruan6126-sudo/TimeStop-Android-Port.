@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSET = ROOT / "prototype/Assets/Input/PrototypeControls.inputactions"
 MANIFEST = ROOT / "prototype/Packages/manifest.json"
 PROJECT_VERSION = ROOT / "prototype/ProjectSettings/ProjectVersion.txt"
-SCRIPTS = ROOT / "prototype/Assets/Scripts"
+SCRIPTS = ROOT / "prototype/Assets/Scripts"\nEDITOR_SCRIPTS = ROOT / "prototype/Assets/Editor"
 
 REQUIRED_ACTIONS = {
     "Move": ("Value", "Vector2", "<Gamepad>/leftStick"),
@@ -105,7 +105,7 @@ def main() -> None:
     if not {"Gamepad", "Keyboard&Mouse"}.issubset(schemes):
         fail("expected Gamepad and Keyboard&Mouse control schemes")
 
-    motor_source = (SCRIPTS / "PrototypePlayerMotor.cs").read_text(encoding="utf-8")
+    android_config = EDITOR_SCRIPTS / "AndroidPlayerConfigurator.cs"\n    if not android_config.is_file():\n        fail("missing Android Player configurator menu script")\n    android_source = android_config.read_text(encoding="utf-8")\n    for marker in ("Configure Android Player", "AndroidArchitecture.ARM64", "ScriptingImplementation.IL2CPP", "UIOrientation.LandscapeLeft"):\n        if marker not in android_source:\n            fail(f"Android Player configurator is missing {marker}")\n\n    motor_source = (SCRIPTS / "PrototypePlayerMotor.cs").read_text(encoding="utf-8")
     router_source = (SCRIPTS / "PrototypeActionRouter.cs").read_text(encoding="utf-8")
     look_source = (SCRIPTS / "TouchLookSurface.cs").read_text(encoding="utf-8")
     pinch_source = (SCRIPTS / "TouchPinchZoom.cs").read_text(encoding="utf-8")
@@ -135,7 +135,7 @@ def main() -> None:
 
     print("Prototype static validation passed.")
     print("Verified: Unity project shell/package pins, Gameplay action map, mobile and desktop bindings, 2 control schemes, and 11 required C# source files.")
-    print("Also checked: pause safeguards, neutral raycast interaction, focus mode, and touch reset after Android app interruptions.")
+    print("Also checked: pause safeguards, neutral raycast interaction, focus mode, Android touch reset, and Android Player baseline configurator.")
     print("Note: Unity compilation and Android device behavior still require Editor/device testing.")
 
 
