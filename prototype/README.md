@@ -20,7 +20,7 @@ See [Mobile touch-control layout](docs/touch-control-layout.md) for the landscap
 
 1. Use a clean Unity 2022.1.23f1 project and install/enable the Input System package.
 2. Create a Canvas with a Graphic Raycaster and an EventSystem using InputSystemUIInputModule. Add a full-screen SafeArea child with `SafeAreaFitter` and place controls under it.
-3. Add a transparent UI Image over the right-side look region. Keep Raycast Target enabled and attach `TouchLookSurface`.
+3. Add a transparent UI Image over the right-side look region. Keep Raycast Target enabled and attach `TouchLookSurface`. For mouse testing in the Editor, disable `Require Touch On Device`; leave it enabled for the intended touch-only surface on Android.
 4. Add a separate transparent Image for focus-mode zoom and attach `TouchPinchZoom`. Enable this region only while focus mode is active.
 5. Create a camera rig with a yaw root and a pitch pivot. Attach `TouchLookReceiver` to a scene object, assign both transforms, then connect the look surface's `OnDelta` event to `TouchLookReceiver.ApplyDelta`.
 6. For focus zoom, assign the camera transform to `TouchPinchZoomReceiver` and connect `OnPinchDelta` to `ApplyPinchDelta`.
@@ -28,7 +28,7 @@ See [Mobile touch-control layout](docs/touch-control-layout.md) for the landscap
 
 ## Movement and joystick
 
-For the first isolated test, use Unity's `OnScreenStick` with control path `<Gamepad>/leftStick`. Use the included `Assets/Input/PrototypeControls.inputactions` asset. It contains the `Gameplay` map and the Move, Jump, Interact, and Pause actions. Make sure the test PlayerInput accepts the virtual Gamepad device. This is not yet proven for the original PlayerInput instances or their control-scheme masks.
+For the first isolated test, use Unity's `OnScreenStick` with control path `<Gamepad>/leftStick`. Use the included `Assets/Input/PrototypeControls.inputactions` asset. It contains the `Gameplay` map and the Move, Jump, Interact, and Pause actions, with both Gamepad and Keyboard&Mouse control schemes. The keyboard fallback uses WASD, Space, E, and Escape for Editor/desktop testing. Make sure the test PlayerInput accepts the virtual Gamepad device when using on-screen controls. This is not yet proven for the original PlayerInput instances or their control-scheme masks.
 
 Add `PrototypePlayerMotor` to the player object with a `CharacterController`. Assign the `Move` (Vector2) and `Jump` (Button) actions from `PrototypeControls` through the two Input Action Reference fields. Set Movement Reference to the player yaw root so forward/sideways movement follows camera heading. The script uses prototype tuning defaults (5 m/s speed, 22 m/s² acceleration, gravity 20 m/s², 1.4 m jump height); these are not recovered original-game values. Do not attach this motor to the original game until its movement hierarchy and runtime wiring are reconstructed and validated.
 
