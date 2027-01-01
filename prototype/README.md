@@ -23,13 +23,14 @@ See [Mobile touch-control layout](docs/touch-control-layout.md) for the landscap
 ## Unity setup
 
 1. Open the `prototype` folder as a Unity project using Unity 2022.1.23f1. Let Unity resolve the packages listed in `Packages/manifest.json`.
-2. Create a Canvas with a Graphic Raycaster and an EventSystem using InputSystemUIInputModule. Add a full-screen SafeArea child with `SafeAreaFitter` and place controls under it.
-3. Add a transparent UI Image over the right-side look region. Keep Raycast Target enabled and attach `TouchLookSurface`. For mouse testing in the Editor, disable `Require Touch On Device`; leave it enabled for the intended touch-only surface on Android.
-4. Add a separate transparent Image for focus-mode zoom and attach `TouchPinchZoom`. Add `PrototypeFocusModeController` to an always-active scene object, assign its Focus action and the pinch-surface GameObject, then connect the Focus UI button to the same virtual Gamepad right-shoulder path. The controller enables/disables the pinch surface when focus mode is toggled.
-5. Create a camera rig with a yaw root and a pitch pivot. Attach `TouchLookReceiver` to a scene object, assign both transforms, then connect the look surface's `OnDelta` event to `TouchLookReceiver.ApplyDelta`.
-6. For focus zoom, assign the camera transform to `TouchPinchZoomReceiver` and connect `OnPinchDelta` to `ApplyPinchDelta`.
-7. Keep visible buttons and the joystick above the gesture surfaces in the Canvas hierarchy so they receive their own pointer events.
-8. Add `PrototypeRaycastInteractor` to an always-active scene object and assign the player camera. Connect `PrototypeActionRouter`'s `On Interact` event to `PrototypeRaycastInteractor.TryInteract`. Derive simple neutral test props from `PrototypeInteractable` and configure their `On Interacted` UnityEvent in the Inspector.
+2. In Project Settings → Player → Other Settings, set Active Input Handling to **Input System Package (New)** or **Both**, then restart the Editor if prompted.
+3. Create a Canvas with a Graphic Raycaster and an EventSystem using InputSystemUIInputModule. Add a full-screen SafeArea child with `SafeAreaFitter` and place controls under it.
+4. Add a transparent UI Image over the right-side look region. Keep Raycast Target enabled and attach `TouchLookSurface`. For mouse testing in the Editor, disable `Require Touch On Device`; leave it enabled for the intended touch-only surface on Android.
+5. Add a separate transparent Image for focus-mode zoom and attach `TouchPinchZoom`. Add `PrototypeFocusModeController` to an always-active scene object, assign its Focus action and the pinch-surface GameObject, then connect the Focus UI button to the same virtual Gamepad right-shoulder path. The controller enables/disables the pinch surface when focus mode is toggled.
+6. Create a camera rig with a yaw root and a pitch pivot. Attach `TouchLookReceiver` to a scene object, assign both transforms, then connect the look surface's `OnDelta` event to `TouchLookReceiver.ApplyDelta`.
+7. For focus zoom, assign the camera transform to `TouchPinchZoomReceiver` and connect `OnPinchDelta` to `ApplyPinchDelta`.
+8. Keep visible buttons and the joystick above the gesture surfaces in the Canvas hierarchy so they receive their own pointer events.
+9. Add `PrototypeRaycastInteractor` to an always-active scene object and assign the player camera. Connect `PrototypeActionRouter`'s `On Interact` event to `PrototypeRaycastInteractor.TryInteract`. Derive simple neutral test props from `PrototypeInteractable` and configure their `On Interacted` UnityEvent in the Inspector.
 
 ## Movement and joystick
 
