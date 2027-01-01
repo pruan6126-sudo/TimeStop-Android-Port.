@@ -25,6 +25,12 @@ namespace TimeStop.AndroidPrototype
         private bool _interactEnabledHere;
         private bool _pauseEnabledHere;
 
+        private void Awake()
+        {
+            if (_pausePanel != null)
+                _pausePanel.SetActive(false);
+        }
+
         private void OnEnable()
         {
             InputAction interact = _interactAction != null ? _interactAction.action : null;
@@ -74,6 +80,9 @@ namespace TimeStop.AndroidPrototype
 
         private void OnInteract(InputAction.CallbackContext context)
         {
+            if (_paused)
+                return;
+
             _onInteract.Invoke();
         }
 
