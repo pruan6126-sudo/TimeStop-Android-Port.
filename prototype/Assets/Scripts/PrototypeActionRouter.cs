@@ -88,6 +88,18 @@ namespace TimeStop.AndroidPrototype
 
         private void OnPause(InputAction.CallbackContext context)
         {
+            TogglePause();
+        }
+
+        /// <summary>Public hook for a Resume button in the pause panel.</summary>
+        public void Resume()
+        {
+            SetPaused(false);
+        }
+
+        /// <summary>Public hook for a UI pause/resume button.</summary>
+        public void TogglePause()
+        {
             SetPaused(!_paused);
         }
 
