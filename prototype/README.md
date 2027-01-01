@@ -40,6 +40,12 @@ Add `PrototypePlayerMotor` to the player object with a `CharacterController`. As
 
 Add `PrototypeActionRouter` to a persistent scene object. Assign the `Interact` and `Pause` Button actions from `PrototypeControls` and optionally a pause-panel GameObject. Connect `On Interact` to the neutral interaction behavior you want to test. The pause action toggles the panel and sets `Time.timeScale` to 0/1; keep the router outside the pause panel so it remains active while paused. This is a standalone test helper, not a recovered original pause implementation.
 
+## Android build baseline
+
+An Editor utility is included at `Assets/Editor/AndroidPlayerConfigurator.cs`. After opening the project in Unity 2022.1.23f1, run **Tools → Android Prototype → Configure Android Player** to apply the prototype's baseline: landscape orientation, ARM64, IL2CPP, and minimum Android API 23. This changes Player Settings only; it does not install the Android toolchain or create an APK.
+
+In Unity Hub, install **Android Build Support**, including **Android SDK & NDK Tools** and **OpenJDK**. Before attempting a build, confirm Unity recognizes the Android module and that the prototype has a real scene added to Build Settings. No scene is included yet, so the project is not currently buildable as an APK.
+
 ## Neutral interaction setup
 
 For a test object, attach `PrototypeToggleInteractable` to a GameObject with a Collider and assign a separate target object (for example, a door visual or lamp). Each valid raycast interaction toggles that target. You can also derive your own component from `PrototypeInteractable` and configure its inherited `On Interacted` event in the Inspector. The raycaster ignores trigger colliders and only interacts with objects on the selected layer mask.
