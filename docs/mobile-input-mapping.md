@@ -50,3 +50,19 @@ The automated component-reference resolver did not resolve the complete componen
 ## Status
 
 The bindings above were read from the decompiled action asset. No mobile input implementation has yet been compiled in Unity, connected to the recovered scene, or tested on Android. No APK is produced by this step.
+
+## Dependency-injection findings (inspection run 10)
+
+The decompiled installers provide these verified details:
+
+- `ProjectInstaller.InstallBindings()` registers `InputProvider` with `BindInterfacesAndSelfTo<InputProvider>().AsSingle().NonLazy()`. It is a project-scope singleton and is instantiated eagerly by Zenject.
+- `MainInstaller.InstallBindings()` registers `PlayerSystems` from the scene hierarchy as a singleton. It does not register or construct the two `PlayerInput` components explicitly; those are serialized fields on the scene's `PlayerSystems` component.
+- `InputProvider` creates its own `InputActions` wrapper on first access and enables it.
+- `FocusedMovement` receives `InputProvider` by Zenject field injection and reads `InputActions.Focused.Scroll` directly.
+- `PlayerSystems.WorldInput` exposes the serialized world `PlayerInput`, and its pause/world-input methods call `DeactivateInput()` and `ActivateInput()` on that component.
+
+This confirms that the project-level provider is available for injection, but it does **not** prove that the serialized `PlayerInput` components share the provider's `InputActionAsset`. Nor does it reveal their serialized action-asset references or control-scheme settings. The current mobile binding scaffold must therefore not assume that modifying `InputProvider.InputActions` also changes the actions read by the PlayerInput components or their Unity Events.
+
+### Next verification target
+
+Inspect the serialized scene/prefab data for both `PlayerInput` components: action asset reference, default control scheme, notification behavior, and Unity Event action hookups. Then choose a bridge that targets the exact action instances consumed by movement, look, jump, and interaction. Avoid implementing virtual-gamepad bindings until the binding-mask/control-scheme behavior is known.
