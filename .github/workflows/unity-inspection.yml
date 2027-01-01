@@ -54,6 +54,9 @@ jobs:
       - name: Map neutral scene hierarchy and gameplay objects
         run: python tools/inspect_neutral_scene_hierarchy.py work/input/original.zip > work/report/neutral-scene-hierarchy.txt
 
+      - name: Inspect serialized PlayerInput wiring
+        run: python tools/inspect_input_components.py work/input/original.zip > work/report/input-components.txt
+
       - name: Set up .NET for managed type inspection
         uses: actions/setup-dotnet@v4
         with:
