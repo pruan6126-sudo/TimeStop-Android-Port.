@@ -9,6 +9,10 @@ This folder contains small Unity UI input components for a neutral Android contr
 - `TouchPinchZoom.cs`: captures two pointers and emits the change in distance between them.
 - `TouchPinchZoomReceiver.cs`: converts pinch pixels into a clamped camera distance.
 
+## Touch layout specification
+
+See [Mobile touch-control layout](docs/touch-control-layout.md) for the landscape Canvas layout, safe-area guidance, test-only Input System mappings, and acceptance checklist.
+
 ## Unity setup
 
 1. Use a clean Unity 2022.1.23f1 project and install/enable the Input System package.
