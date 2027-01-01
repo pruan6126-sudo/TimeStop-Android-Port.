@@ -34,7 +34,7 @@ namespace TimeStop.AndroidPrototype.Editor
                 if (scenes.Length == 0)
                     throw new InvalidOperationException("No enabled scenes were generated for the Android build.");
 
-                const string outputPath = "build/Android/TimeStopAndroidPrototype.apk";
+                string outputPath = Path.GetFullPath(Path.Combine(Application.dataPath, "../build/Android/TimeStopAndroidPrototype.apk"));
                 Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
 
                 BuildPlayerOptions options = new BuildPlayerOptions
