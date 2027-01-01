@@ -25,9 +25,9 @@ These are newly chosen prototype mappings. They are not asserted to be the origi
 
 ## 3. Unity Input System setup
 
-Create a dedicated test Input Actions asset for the prototype. Do not edit or replace the recovered game's generated InputActions.cs based on assumptions.
+Use the included `Assets/Input/PrototypeControls.inputactions` asset for the standalone prototype. Do not edit or replace the recovered game's generated InputActions.cs based on assumptions.
 
-Create a Gameplay action map with:
+The included Gameplay action map contains:
 
 - Move — Value / Vector2, binding <Gamepad>/leftStick.
 - Jump — Button, binding <Gamepad>/buttonSouth.
