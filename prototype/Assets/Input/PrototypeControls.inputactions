@@ -40,6 +40,15 @@
           "processors": "",
           "interactions": "",
           "initialStateCheck": false
+        },
+        {
+          "name": "Focus",
+          "type": "Button",
+          "id": "3d5c3f68-1a9d-4b3e-a2e0-8f0c71c5a001",
+          "expectedControlType": "Button",
+          "processors": "",
+          "interactions": "",
+          "initialStateCheck": false
         }
       ],
       "bindings": [
@@ -172,6 +181,28 @@
           "processors": "",
           "groups": "Keyboard&Mouse",
           "action": "Pause",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "3d5c3f68-1a9d-4b3e-a2e0-8f0c71c5a002",
+          "path": "<Gamepad>/rightShoulder",
+          "interactions": "",
+          "processors": "",
+          "groups": "Gamepad",
+          "action": "Focus",
+          "isComposite": false,
+          "isPartOfComposite": false
+        },
+        {
+          "name": "",
+          "id": "3d5c3f68-1a9d-4b3e-a2e0-8f0c71c5a003",
+          "path": "<Keyboard>/f",
+          "interactions": "",
+          "processors": "",
+          "groups": "Keyboard&Mouse",
+          "action": "Focus",
           "isComposite": false,
           "isPartOfComposite": false
         }
