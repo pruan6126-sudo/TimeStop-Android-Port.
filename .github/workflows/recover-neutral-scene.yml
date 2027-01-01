@@ -1,0 +1,57 @@
+name: Recover neutral Unity scene structure
+
+on:
+  push:
+    paths:
+      - ".github/workflows/recover-neutral-scene.yml"
+      - "tools/inspect_neutral_scene_graph.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out project
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Unity data reader
+        run: python -m pip install --disable-pip-version-check UnityPy gdown
+
+      - name: Retrieve the original Windows build
+        run: |
+          set -euo pipefail
+          mkdir -p work/input work/report
+          gdown "https://drive.google.com/uc?id=1LnZUlrYXFq2vZQXGUnP3B44QHKQ7imKx" --output work/input/original.zip
+          test -s work/input/original.zip
+          python - <<'PY'
+          import zipfile
+          p = "work/input/original.zip"
+          with zipfile.ZipFile(p) as z:
+              bad = z.testzip()
+              if bad:
+                  raise SystemExit(f"Corrupt archive member: {bad}")
+              print(f"Original ZIP verified: {len(z.infolist())} entries")
+          PY
+
+      - name: Recover only neutral scene structure
+        run: |
+          set -euo pipefail
+          python tools/inspect_neutral_scene_graph.py work/input/original.zip | tee work/report/neutral-scene-graph.txt
+          grep -q "selected_gameobjects=" work/report/neutral-scene-graph.txt
+
+      - name: Publish neutral structural report
+        uses: actions/upload-artifact@v4
+        with:
+          name: timestop-neutral-scene-graph
+          path: work/report/neutral-scene-graph.txt
+          if-no-files-found: error
+          retention-days: 14
