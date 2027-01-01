@@ -127,6 +127,23 @@ def main() -> None:
         if marker not in builder_source:
             fail(f"scene builder is missing {marker}")
 
+    ci_builder = EDITOR_SCRIPTS / "PrototypeCiBuild.cs"
+    if not ci_builder.is_file():
+        fail("missing remote Android CI build entry point")
+    ci_source = ci_builder.read_text(encoding="utf-8")
+    for marker in ("BuildAndroid()", "PrototypeActionReferenceGenerator.Generate()", "PrototypeSceneBuilder.Build()", "AndroidPlayerConfigurator.ConfigureAndroidPlayer()", "BuildPipeline.BuildPlayer", "EditorApplication.Exit"):
+        if marker not in ci_source:
+            fail(f"remote CI builder is missing {marker}")
+    workflow = ROOT / ".github/workflows/build-android-prototype.yml"
+    if not workflow.is_file():
+        fail("missing remote Android build workflow")
+    workflow_source = workflow.read_text(encoding="utf-8")
+    for marker in ("game-ci/unity-builder@v4", "2022.1.23f1", "targetPlatform: Android", "UNITY_LICENSE", "UNITY_EMAIL", "UNITY_PASSWORD", "PrototypeCiBuild.BuildAndroid", "upload-artifact@v4"):
+        if marker not in workflow_source:
+            fail(f"remote Android workflow is missing {marker}")
+    if 'Assign(router, "_interactAction", interact)' in builder_source:
+        fail("generated scene must not subscribe twice to the Interact action")
+
     android_source = android_config.read_text(encoding="utf-8")
     for marker in ("Configure Android Player", "AndroidArchitecture.ARM64", "ScriptingImplementation.IL2CPP", "UIOrientation.LandscapeLeft"):
         if marker not in android_source:
