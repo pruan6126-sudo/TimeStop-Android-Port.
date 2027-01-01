@@ -20,7 +20,9 @@ var _paused := false
 var _pause_panel: PanelContainer
 var _status_label: Label
 var _move_center := Vector2.ZERO
-var _move_radius := 88.0
+var _move_radius := 58.0
+var _joystick_knob: Panel
+var _joystick_base: Panel
 
 func _ready() -> void:
     _register_desktop_actions()
@@ -138,6 +140,34 @@ func _build_ui() -> void:
     _status_label.text = "TOQUE ESQUERDO: mover  |  DIREITO: olhar"
     root.add_child(_status_label)
 
+    var view_size := get_viewport().get_visible_rect().size
+    _move_center = Vector2(112, view_size.y - 112)
+    _joystick_base = Panel.new()
+    _joystick_base.position = _move_center - Vector2(82, 82)
+    _joystick_base.size = Vector2(164, 164)
+    var base_style := StyleBoxFlat.new()
+    base_style.bg_color = Color(0.12, 0.14, 0.19, 0.48)
+    base_style.corner_radius_top_left = 82
+    base_style.corner_radius_top_right = 82
+    base_style.corner_radius_bottom_left = 82
+    base_style.corner_radius_bottom_right = 82
+    base_style.border_color = Color(0.8, 0.82, 0.9, 0.45)
+    base_style.set_border_width_all(2)
+    _joystick_base.add_theme_stylebox_override("panel", base_style)
+    root.add_child(_joystick_base)
+
+    _joystick_knob = Panel.new()
+    _joystick_knob.size = Vector2(72, 72)
+    var knob_style := StyleBoxFlat.new()
+    knob_style.bg_color = Color(0.72, 0.55, 0.9, 0.78)
+    knob_style.corner_radius_top_left = 36
+    knob_style.corner_radius_top_right = 36
+    knob_style.corner_radius_bottom_left = 36
+    knob_style.corner_radius_bottom_right = 36
+    _joystick_knob.add_theme_stylebox_override("panel", knob_style)
+    root.add_child(_joystick_knob)
+    _update_joystick_visual()
+
     _add_button(root, "PULAR", Vector2(-190, -180), Vector2(-16, -126), _jump)
     _add_button(root, "INTERAGIR", Vector2(-190, -116), Vector2(-16, -62), _try_interact)
     _add_button(root, "FOCO", Vector2(-190, -52), Vector2(-16, 2), _toggle_focus)
@@ -179,10 +209,10 @@ func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
         if event.pressed:
             _touch_positions[event.index] = event.position
-            if event.position.x < view_size.x * 0.46 and event.position.y > view_size.y * 0.35 and _move_touch == -1:
+            if event.position.distance_to(_move_center) < 105.0 and _move_touch == -1:
                 _move_touch = event.index
-                _move_center = event.position
                 _joystick = Vector2.ZERO
+                _update_joystick_visual()
             elif event.position.x >= view_size.x * 0.46 and event.position.y < view_size.y * 0.70 and _look_touch == -1:
                 _look_touch = event.index
         else:
@@ -190,6 +220,7 @@ func _input(event: InputEvent) -> void:
             if event.index == _move_touch:
                 _move_touch = -1
                 _joystick = Vector2.ZERO
+                _update_joystick_visual()
             if event.index == _look_touch:
                 _look_touch = -1
     elif event is InputEventScreenDrag:
@@ -197,10 +228,15 @@ func _input(event: InputEvent) -> void:
         if event.index == _move_touch:
             var offset: Vector2 = event.position - _move_center
             _joystick = offset.limit_length(_move_radius) / _move_radius
+            _update_joystick_visual()
         elif event.index == _look_touch:
             _look_delta += event.relative
     elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
         _look_delta += event.relative
+
+func _update_joystick_visual() -> void:
+    if _joystick_knob != null:
+        _joystick_knob.position = _move_center + _joystick * _move_radius - _joystick_knob.size * 0.5
 
 func _physics_process(delta: float) -> void:
     if _paused:
