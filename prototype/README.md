@@ -10,6 +10,7 @@ This folder contains small Unity UI input components for a neutral Android contr
 - `TouchPinchZoomReceiver.cs`: converts pinch pixels into a clamped camera distance.
 - `SafeAreaFitter.cs`: resizes a UI root to the current Android safe area, including orientation/size changes.
 - `PrototypePlayerMotor.cs`: standalone CharacterController movement, gravity, and jump driven by test Input Actions references.
+- `PrototypeActionRouter.cs`: routes the test Interact action to a UnityEvent and toggles a prototype pause panel/time scale.
 
 ## Touch layout specification
 
@@ -30,6 +31,8 @@ See [Mobile touch-control layout](docs/touch-control-layout.md) for the landscap
 For the first isolated test, use Unity's `OnScreenStick` with control path `<Gamepad>/leftStick`. Add a test-only Input Action with that binding and make sure the test PlayerInput accepts the virtual Gamepad device. This is not yet proven for the original PlayerInput instances or their control-scheme masks.
 
 Add `PrototypePlayerMotor` to the player object with a `CharacterController`. Assign the test `Move` (Vector2) and `Jump` (Button) actions through the two Input Action Reference fields. Set Movement Reference to the player yaw root so forward/sideways movement follows camera heading. The script uses prototype tuning defaults (5 m/s speed, 22 m/s² acceleration, gravity 20 m/s², 1.4 m jump height); these are not recovered original-game values. Do not attach this motor to the original game until its movement hierarchy and runtime wiring are reconstructed and validated.
+
+Add `PrototypeActionRouter` to a persistent scene object. Assign the test `Interact` and `Pause` Button actions and optionally a pause-panel GameObject. Connect `On Interact` to the neutral interaction behavior you want to test. The pause action toggles the panel and sets `Time.timeScale` to 0/1; keep the router outside the pause panel so it remains active while paused. This is a standalone test helper, not a recovered original pause implementation.
 
 ## Tuning
 
