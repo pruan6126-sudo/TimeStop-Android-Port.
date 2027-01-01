@@ -228,6 +228,12 @@ def main():
         print(f"allowlisted_monoscripts_found={len(mono_script_inventory)}")
         for source, script_id, cls in mono_script_inventory:
             print(f"allowlisted_monoscript asset={source} script_path_id={script_id} class={cls}")
+        unresolved_ids = sorted({x[3] for x in mono_diagnostics if x[3] is not None})
+        print(f"unresolved_script_path_ids={unresolved_ids}")
+        for asset_key, asset in assets.items():
+            ext = getattr(asset, "externals", None) or []
+            if ext:
+                print(f"asset_externals asset={asset_key} entries={[str(getattr(e, 'path', '') or getattr(e, 'name', '') or e) for e in ext]}")
         for source, object_id, file_id, script_id, _ in mono_diagnostics[:40]:
             print(f"unmapped_monobehaviour asset={source} object_path_id={object_id} script_file_id={file_id} script_path_id={script_id}")
 
