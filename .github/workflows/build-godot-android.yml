@@ -78,7 +78,12 @@ jobs:
           echo "Java: $JAVA_HOME"
           test -d "$ANDROID_HOME/platforms/android-34"
           test -d "$ANDROID_HOME/build-tools/34.0.0"
-          find "$HOME/.local/share/godot/export_templates/4.4.1.stable" -maxdepth 1 -type f -printf "%f\\n" | head -20
+          echo "=== Android export templates ==="
+          ls -lah "$HOME/.local/share/godot/export_templates/4.4.1.stable/" | grep -i android || true
+          echo "=== Android SDK components ==="
+          ls -lah "$ANDROID_HOME/platforms/android-34" "$ANDROID_HOME/build-tools/34.0.0" || true
+          echo "=== Godot editor settings ==="
+          cat "$HOME/.config/godot/editor_settings-4.tres"
           "$GODOT_BIN" --headless --verbose --path godot-prototype --export-debug Android build/TimeStop-Neutral-Prototype.apk
 
       - name: Upload APK
