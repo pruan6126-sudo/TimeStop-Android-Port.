@@ -27,6 +27,8 @@ REQUIRED_SCRIPTS = {
     "TouchPinchZoomReceiver.cs": "class TouchPinchZoomReceiver",
     "SafeAreaFitter.cs": "class SafeAreaFitter",
     "PrototypeFocusModeController.cs": "class PrototypeFocusModeController",
+    "PrototypeRaycastInteractor.cs": "class PrototypeRaycastInteractor",
+    "PrototypeInteractable.cs": "class PrototypeInteractable",
 }
 
 
@@ -92,6 +94,8 @@ def main() -> None:
     router_source = (SCRIPTS / "PrototypeActionRouter.cs").read_text(encoding="utf-8")
     look_source = (SCRIPTS / "TouchLookSurface.cs").read_text(encoding="utf-8")
     focus_source = (SCRIPTS / "PrototypeFocusModeController.cs").read_text(encoding="utf-8")
+    interactor_source = (SCRIPTS / "PrototypeRaycastInteractor.cs").read_text(encoding="utf-8")
+    interactable_source = (SCRIPTS / "PrototypeInteractable.cs").read_text(encoding="utf-8")
     if "Time.timeScale <= 0f" not in motor_source:
         fail("jump handler must ignore input while timeScale is zero")
     if "if (_paused)" not in router_source or "_pausePanel.SetActive(false)" not in router_source:
@@ -100,10 +104,14 @@ def main() -> None:
         fail("look surface should emit event deltas without retaining unused accumulated input")
     if "_focusGestureSurface.SetActive(focused)" not in focus_source:
         fail("focus controller must enable/disable the pinch gesture surface")
+    if "ViewportPointToRay" not in interactor_source or "GetComponentInParent<PrototypeInteractable>" not in interactor_source:
+        fail("raycast interactor must target the camera center and resolve parent interactables")
+    if "public virtual void Interact()" not in interactable_source:
+        fail("interactable base must expose a virtual interaction method")
 
     print("Prototype static validation passed.")
-    print("Verified: Gameplay action map, mobile and desktop bindings, 2 control schemes, and 8 required C# source files.")
-    print("Also checked: pause-state guards, look-delta lifecycle, and focus-surface toggle.")
+    print("Verified: Gameplay action map, mobile and desktop bindings, 2 control schemes, and 10 required C# source files.")
+    print("Also checked: pause-state guards, look-delta lifecycle, and focus-surface toggle, and neutral raycast interaction.")
     print("Note: Unity compilation and Android device behavior still require Editor/device testing.")
 
 
