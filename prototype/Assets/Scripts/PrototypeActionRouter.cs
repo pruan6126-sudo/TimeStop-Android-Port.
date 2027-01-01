@@ -21,6 +21,7 @@ namespace TimeStop.AndroidPrototype
         [SerializeField] private UnityEvent _onPauseClosed = new UnityEvent();
 
         private bool _paused;
+        private float _timeScaleBeforePause = 1f;
         private bool _interactEnabledHere;
         private bool _pauseEnabledHere;
 
@@ -86,8 +87,17 @@ namespace TimeStop.AndroidPrototype
             if (_paused == paused)
                 return;
 
-            _paused = paused;
-            Time.timeScale = paused ? 0f : 1f;
+            if (paused)
+            {
+                _timeScaleBeforePause = Time.timeScale;
+                _paused = true;
+                Time.timeScale = 0f;
+            }
+            else
+            {
+                _paused = false;
+                Time.timeScale = _timeScaleBeforePause;
+            }
 
             if (_pausePanel != null && _pausePanel.activeSelf != paused)
                 _pausePanel.SetActive(paused);
