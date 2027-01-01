@@ -115,14 +115,16 @@ def main():
             return by_file.get(target_name, {}).get(path_id)
 
         scripts = {}
+        mono_script_inventory = []
         for obj in objects:
             if obj.type.name != "MonoScript":
                 continue
             try:
                 d = obj.read()
                 cls = str(getattr(d, "m_ClassName", "") or getattr(d, "m_Name", "") or "")
-                if cls:
-                    scripts[(asset_name(obj), obj.path_id)] = cls
+                scripts[(asset_name(obj), obj.path_id)] = cls
+                if cls in SAFE_CLASSES:
+                    mono_script_inventory.append((asset_name(obj), obj.path_id, cls))
             except Exception:
                 continue
 
@@ -217,6 +219,9 @@ def main():
         print(f"selected_gameobjects={len(selected)}")
         print(f"safe_component_objects={sum(1 for k,v in components.items() if set(v) & SAFE_CLASSES)}")
         print(f"mono_behaviours_not_mapped={len(mono_diagnostics)}")
+        print(f"allowlisted_monoscripts_found={len(mono_script_inventory)}")
+        for source, script_id, cls in mono_script_inventory:
+            print(f"allowlisted_monoscript asset={source} script_path_id={script_id} class={cls}")
         for source, object_id, file_id, script_id, _ in mono_diagnostics[:40]:
             print(f"unmapped_monobehaviour asset={source} object_path_id={object_id} script_file_id={file_id} script_path_id={script_id}")
 
