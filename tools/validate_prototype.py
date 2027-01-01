@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 ASSET = ROOT / "prototype/Assets/Input/PrototypeControls.inputactions"
 MANIFEST = ROOT / "prototype/Packages/manifest.json"
 PROJECT_VERSION = ROOT / "prototype/ProjectSettings/ProjectVersion.txt"
-SCRIPTS = ROOT / "prototype/Assets/Scripts"\nEDITOR_SCRIPTS = ROOT / "prototype/Assets/Editor"
+SCRIPTS = ROOT / "prototype/Assets/Scripts"
+EDITOR_SCRIPTS = ROOT / "prototype/Assets/Editor"
 
 REQUIRED_ACTIONS = {
     "Move": ("Value", "Vector2", "<Gamepad>/leftStick"),
@@ -105,7 +106,10 @@ def main() -> None:
     if not {"Gamepad", "Keyboard&Mouse"}.issubset(schemes):
         fail("expected Gamepad and Keyboard&Mouse control schemes")
 
-    android_config = EDITOR_SCRIPTS / "AndroidPlayerConfigurator.cs"\n    if not android_config.is_file():\n        fail("missing Android Player configurator menu script")\n    action_reference_generator = EDITOR_SCRIPTS / "PrototypeActionReferenceGenerator.cs"
+    android_config = EDITOR_SCRIPTS / "AndroidPlayerConfigurator.cs"
+    if not android_config.is_file():
+        fail("missing Android Player configurator menu script")
+    action_reference_generator = EDITOR_SCRIPTS / "PrototypeActionReferenceGenerator.cs"
     if not action_reference_generator.is_file():
         fail("missing Input Action reference generator menu script")
     reference_source = action_reference_generator.read_text(encoding="utf-8")
@@ -113,7 +117,12 @@ def main() -> None:
         if marker not in reference_source:
             fail(f"Input Action reference generator is missing {marker}")
 
-    android_source = android_config.read_text(encoding="utf-8")\n    for marker in ("Configure Android Player", "AndroidArchitecture.ARM64", "ScriptingImplementation.IL2CPP", "UIOrientation.LandscapeLeft"):\n        if marker not in android_source:\n            fail(f"Android Player configurator is missing {marker}")\n\n    motor_source = (SCRIPTS / "PrototypePlayerMotor.cs").read_text(encoding="utf-8")
+    android_source = android_config.read_text(encoding="utf-8")
+    for marker in ("Configure Android Player", "AndroidArchitecture.ARM64", "ScriptingImplementation.IL2CPP", "UIOrientation.LandscapeLeft"):
+        if marker not in android_source:
+            fail(f"Android Player configurator is missing {marker}")
+
+    motor_source = (SCRIPTS / "PrototypePlayerMotor.cs").read_text(encoding="utf-8")
     router_source = (SCRIPTS / "PrototypeActionRouter.cs").read_text(encoding="utf-8")
     look_source = (SCRIPTS / "TouchLookSurface.cs").read_text(encoding="utf-8")
     pinch_source = (SCRIPTS / "TouchPinchZoom.cs").read_text(encoding="utf-8")
