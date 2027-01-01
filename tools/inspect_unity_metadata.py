@@ -63,6 +63,34 @@ def main() -> int:
             for type_name, count in sorted(counts.items()):
                 print(f"{type_name}={count}")
 
+            print("\\nMONOSCRIPT INVENTORY")
+            script_rows = []
+            gameobject_rows = []
+            for obj in env.objects:
+                try:
+                    data = obj.read()
+                    if obj.type.name == "MonoScript":
+                        script_rows.append((
+                            str(getattr(data, "m_AssemblyName", "") or ""),
+                            str(getattr(data, "m_Namespace", "") or ""),
+                            str(getattr(data, "m_ClassName", "") or ""),
+                            str(getattr(data, "m_Name", "") or ""),
+                        ))
+                    elif obj.type.name == "GameObject":
+                        gameobject_rows.append(str(getattr(data, "m_Name", "") or ""))
+                except Exception:
+                    continue
+
+            for assembly, namespace, class_name, name in sorted(set(script_rows)):
+                print(f"script assembly={assembly} namespace={namespace} class={class_name} name={name}")
+            print(f"unique_monoscripts={len(set(script_rows))}")
+
+            print("\\nGAMEOBJECT NAME SAMPLE (first 500 unique names)")
+            unique_names = sorted(set(name for name in gameobject_rows if name))
+            for name in unique_names[:500]:
+                print(f"gameobject={name}")
+            print(f"unique_named_gameobjects={len(unique_names)}")
+
     return 0
 
 
