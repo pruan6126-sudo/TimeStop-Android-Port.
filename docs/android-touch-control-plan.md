@@ -58,3 +58,22 @@ The two PlayerInput instances are not interchangeable:
 - Player PlayerInput (component 10039): serialized callbacks include `JumpHandler.OnJump`, `ArtCamera.OnLMB`, `Raycaster.InteractWithCurrent`, `StopTime.ToggleTime`, `Watch.PlayAnimation`, and `ScreenEffects.ToggleTimeStopEffects`.
 
 These callback names were read from serialized PlayerInput data. They identify event wiring, but do not by themselves establish every runtime condition or prove that each callback should be exposed as a permanent visible button. The Android UI should call the same neutral gameplay actions only in their valid context.
+
+## Neutral gameplay implementation details confirmed from decompiled scripts
+
+- `Movement.Update()` reads `Player.Move` as a `Vector2`, converts it to a local horizontal direction, transforms it by the player's transform, and sends the resulting horizontal plus vertical velocity through `CharacterController.Move`. Ground and air use separate friction, acceleration, and maximum-velocity fields. The Android joystick should therefore provide a normalized 2D vector to the existing action rather than directly translating the Player transform.
+- `MouseLook.Update()` reads `Player.Look` as a `Vector2`. Its rotation accumulates X/Y deltas, multiplies each by `_sensitivity * 0.01`, clamps the angles, and optionally smooths the result. A touch-look surface should provide per-frame pointer/touch delta, not absolute screen coordinates. Sensitivity and smoothing should be tuned on device because the original values were authored for pointer input.
+- `JumpHandler.OnJump()` reacts to the action's `started` phase. The jump itself only begins when `CharacterController.isGrounded` is true and follows the serialized animation curve, height, and duration. A mobile jump button should emit a press/start event; it should not continuously invoke Jump while held.
+- `PauseManager.OnPauseButton()` toggles pause on `performed`. Pause sets `Time.timeScale = 0`; unpause restores it to 1. Mobile pause UI must remain operable while the game is paused and should not depend on a gameplay Update loop.
+- `StopTime.ToggleTime()` toggles the time manager on `performed`, only if the game is not paused and the current save reports that the player has the watch.
+- `Watch.PlayAnimation()` has distinct `started` and `canceled` behavior: it begins the watch animation/audio on press and stops the animation on release. If adapted as a hold control, both press and release must be forwarded. This callback is separate from the performed-phase time toggle, so do not merge their semantics without checking the serialized event configuration.
+- `FocusedMovement` changes camera distance using the sign of the scroll value and clamps movement between its configured minimum and maximum distances. A mobile pinch gesture can be converted to a signed zoom delta, but the pinch input should only be active while focus mode is active.
+
+## Implementation implications
+
+1. Use a virtual joystick that writes into the existing `Player.Move` action, or a dedicated touch Vector2 action that the movement script reads. Do not move the character directly from the UI.
+2. Feed touch-drag deltas into `Player.Look`; keep the look surface separate from tap/hold buttons to avoid accidental interactions.
+3. Implement jump as a single start/press event, pause as a performed/toggle event, and watch animation as a press/release pair.
+4. Keep the time toggle gated by the existing watch-ownership and pause checks.
+5. For focus zoom, convert pinch-distance change to a signed value and apply it only while focus mode is active.
+6. Serialized numeric tuning values (movement acceleration/friction, jump height/duration/curve, camera sensitivity/limits, and focus zoom speed/distances) have not yet been extracted from the scene. Do not invent replacement values; inspect the corresponding neutral component data before tuning the Android prototype.
