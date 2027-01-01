@@ -42,7 +42,7 @@ Add an OnScreenButton component to each action button:
 - Interact: <Gamepad>/buttonWest
 - Pause: <Gamepad>/start
 
-The actions must be enabled and read by the prototype controller. Ensure the active PlayerInput/action asset does not apply a binding mask that excludes Gamepad controls; On-Screen Controls emulate Gamepad controls even on a touchscreen.
+The prototype motor/router read InputActionReference objects directly, so a PlayerInput component is not required. The actions are enabled by the components that consume them. If you add PlayerInput for another reason, ensure its binding mask does not exclude Gamepad controls; On-Screen Controls emulate Gamepad controls even on a touchscreen.
 
 ## 4. Camera look and focus zoom
 
